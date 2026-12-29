@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { ApiClientError, apiFetch } from './api';
+import { apiFetch } from './api';
 
 interface AuthContextValue {
   session: SessionInfo | null;
@@ -48,17 +48,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loadSession = useCallback(async () => {
     try {
-      const data = await apiFetch<SessionInfo>('/api/auth/me');
-      setSession(data);
-      setError(null);
-      applyAppearance(data.preferences.appearance, data.firm.brandColor);
-    } catch (err) {
-      if (err instanceof ApiClientError && err.status === 401) {
+      const data = await apiFetch<{ authenticated: boolean; session?: SessionInfo }>('/api/auth/session');
+      if (data.authenticated && data.session) {
+        setSession(data.session);
+        setError(null);
+        applyAppearance(data.session.preferences.appearance, data.session.firm.brandColor);
+      } else {
         setSession(null);
         setError(null);
-      } else {
-        setError('Could not reach the server. Please try again.');
+        applyAppearance('system');
       }
+    } catch {
+      setSession(null);
+      setError('Could not reach the server. Please try again.');
       applyAppearance('system');
     } finally {
       setLoading(false);

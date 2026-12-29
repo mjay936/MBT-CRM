@@ -345,6 +345,38 @@ export async function buildApp(opts?: { enableStatic?: boolean; logger?: boolean
     };
   });
 
+  // Returns 200 OK when signed out so initial browser/preview loads never hit a 401
+  app.get('/api/auth/session', async (request) => {
+    if (!request.auth) {
+      return { authenticated: false, demoMode: config.demoMode };
+    }
+    const ctx = request.auth;
+    const firm = await getFirmProfile();
+    const menus = buildMenusForContext(ctx);
+    return {
+      authenticated: true,
+      session: {
+        user: ctx.user,
+        preferences: ctx.preferences,
+        activeGrants: ctx.activeGrants,
+        effectivePermissions: ctx.effectivePermissions,
+        phase1Menu: menus.phase1Menu,
+        targetMenu: menus.targetMenu,
+        firm,
+        demoMode: true,
+        sessionStartedAt: ctx.sessionStartedAt,
+        lastSeenAt: ctx.lastSeenAt,
+      },
+    };
+  });
+
+  if (!config.isProd) {
+    app.post('/api/client-diag', async (request) => {
+      console.log('[CLIENT-DIAG]', JSON.stringify(request.body ?? {}));
+      return { ok: true };
+    });
+  }
+
   // ---- Per-person Preferences (Section 1.4, 4.1, 4.6) ----
   app.patch('/api/preferences', async (request) => {
     const ctx = requireAuth(request.auth);
