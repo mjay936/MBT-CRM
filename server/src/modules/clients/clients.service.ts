@@ -514,23 +514,42 @@ export async function attachListRelations(
     tagsByClient.set(t.record_id, arr);
   }
 
-  return rows.map((r) => ({
-    id: String(r.id),
-    publicId: String(r.public_id),
-    type: r.type as ClientType,
-    legalName: String(r.legal_name),
-    displayName: String(r.display_name),
-    status: r.status as ClientStatus,
-    partnerId: String(r.partner_id),
-    partnerName: String(r.partner_name),
-    leadId: String(r.lead_id),
-    leadName: String(r.lead_name),
-    groups: groupsByClient.get(String(r.id)) ?? [],
-    tags: tagsByClient.get(String(r.id)) ?? [],
-    openProjectsCount: 0,
-    nextDueDate: null,
-    isFavorite: Boolean(r.is_favorite),
-    missingCount: Number(r.missing_count ?? 0),
-    extraAccessUntil: null,
-  }));
+  const projRes = await db.query<{ client_id: string; open_count: number; next_due: string | null }>(
+    `SELECT client_id, COUNT(*)::int AS open_count, MIN(client_due_on)::text AS next_due
+     FROM projects
+     WHERE deleted_at IS NULL
+       AND status NOT IN ('completed', 'cancelled')
+       AND client_id = ANY($1::uuid[])
+     GROUP BY client_id`,
+    [ids]
+  ).catch(() => ({ rows: [] }));
+
+  const projMap = new Map<string, { openCount: number; nextDue: string | null }>();
+  for (const p of projRes.rows) {
+    projMap.set(p.client_id, { openCount: p.open_count, nextDue: p.next_due ? p.next_due.slice(0, 10) : null });
+  }
+
+  return rows.map((r) => {
+    const cid = String(r.id);
+    const pm = projMap.get(cid);
+    return {
+      id: cid,
+      publicId: String(r.public_id),
+      type: r.type as ClientType,
+      legalName: String(r.legal_name),
+      displayName: String(r.display_name),
+      status: r.status as ClientStatus,
+      partnerId: String(r.partner_id),
+      partnerName: String(r.partner_name),
+      leadId: String(r.lead_id),
+      leadName: String(r.lead_name),
+      groups: groupsByClient.get(cid) ?? [],
+      tags: tagsByClient.get(cid) ?? [],
+      openProjectsCount: pm?.openCount ?? 0,
+      nextDueDate: pm?.nextDue ?? null,
+      isFavorite: Boolean(r.is_favorite),
+      missingCount: Number(r.missing_count ?? 0),
+      extraAccessUntil: null,
+    };
+  });
 }

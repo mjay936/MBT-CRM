@@ -1,6 +1,7 @@
-import { ROLE_LABELS, formatGrantLabel, type MenuGroupDef } from '@muse/shared';
+import { ROLE_LABELS, formatBadgeCount, formatDateTime, formatGrantLabel, type MenuGroupDef, type NotificationItem } from '@muse/shared';
 import {
   Bell,
+  Briefcase,
   Building2,
   ChevronDown,
   ChevronRight,
@@ -19,7 +20,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -28,6 +29,7 @@ import { Avatar, Button, StatusBadge, Tooltip } from './ui/Primitives';
 
 const GROUP_ICONS: Record<string, ReactNode> = {
   home: <Home size={20} strokeWidth={1.75} aria-hidden="true" />,
+  briefcase: <Briefcase size={20} strokeWidth={1.75} aria-hidden="true" />,
   building: <Building2 size={20} strokeWidth={1.75} aria-hidden="true" />,
   users: <Users size={20} strokeWidth={1.75} aria-hidden="true" />,
   inbox: <Inbox size={20} strokeWidth={1.75} aria-hidden="true" />,
@@ -39,6 +41,12 @@ interface SearchClientHit {
   displayName: string;
   type: string;
   status: string;
+}
+
+interface BadgeCounts {
+  today: number;
+  approvals: number;
+  notifications: number;
 }
 
 export function AppShell({ pageTitle, children }: { pageTitle: string; children: ReactNode }) {
@@ -53,6 +61,8 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
   const [clientHits, setClientHits] = useState<SearchClientHit[]>([]);
   const [bellOpen, setBellOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [badges, setBadges] = useState<BadgeCounts>({ today: 0, approvals: 0, notifications: 0 });
+  const [notifications, setNotifications] = useState<NotificationItem[] | null>(null);
 
   const menu: MenuGroupDef[] = session?.phase1Menu ?? [];
   const collapsed = session?.preferences.sidebarCollapsed ?? false;
@@ -64,17 +74,39 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
     'foundation';
   const [openGroupId, setOpenGroupId] = useState<string>(activeGroupId);
 
+  const loadBadges = useCallback(() => {
+    if (!session) return;
+    void apiFetch<BadgeCounts>('/api/badges')
+      .then((res) => setBadges(res))
+      .catch(() => {});
+  }, [session]);
+
+  const loadNotifications = useCallback(() => {
+    if (!session) return;
+    void apiFetch<{ items: NotificationItem[] }>('/api/notifications')
+      .then((res) => setNotifications(res.items))
+      .catch(() => setNotifications([]));
+  }, [session]);
+
   useEffect(() => {
     setOpenGroupId(activeGroupId);
     setMobileOpen(false);
-  }, [location.pathname, activeGroupId]);
+    loadBadges();
+  }, [location.pathname, activeGroupId, loadBadges]);
 
-  // Global search shortcut Ctrl/Cmd + K (Section 5.2)
+  // Global search shortcut Ctrl/Cmd + K (Section 5.2) & Escape to close popovers (Rule 4.7)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        setBellOpen(false);
+        setHelpOpen(false);
+        setNewMenuOpen(false);
         setSearchOpen((prev) => !prev);
+      } else if (e.key === 'Escape') {
+        setBellOpen(false);
+        setHelpOpen(false);
+        setNewMenuOpen(false);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -100,6 +132,7 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
   const { user, firm, activeGrants, preferences } = session;
   const isAdmin = user.role === 'administrator';
   const canCreateClient = ['administrator', 'partner', 'lead'].includes(user.role);
+  const canCreateProject = ['administrator', 'partner', 'lead', 'finance'].includes(user.role);
   const isDark = document.documentElement.classList.contains('dark');
 
   const toggleSidebar = () => {
@@ -115,7 +148,41 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
     navigate('/sign-in');
   };
 
+  const handleNotificationClick = async (n: NotificationItem) => {
+    if (!n.readAt) {
+      void apiFetch(`/api/notifications/${n.id}/read`, { method: 'POST' })
+        .then(() => {
+          loadBadges();
+          loadNotifications();
+        })
+        .catch(() => {});
+    }
+    setBellOpen(false);
+    if (n.recordType === 'project') {
+      navigate(`/projects/${n.recordId}`);
+    } else if (n.recordType === 'approval') {
+      navigate('/approvals');
+    } else if (n.recordType === 'client') {
+      navigate(`/clients/${n.recordId}`);
+    } else {
+      navigate('/today');
+    }
+  };
+
+  const handleMarkAllRead = async () => {
+    try {
+      await apiFetch('/api/notifications/read-all', { method: 'POST' });
+      loadBadges();
+      loadNotifications();
+    } catch {
+      // ignore
+    }
+  };
+
   const newItems = [
+    ...(canCreateProject
+      ? [{ label: 'Project', onSelect: () => navigate('/projects'), enabled: true }]
+      : []),
     ...(canCreateClient
       ? [{ label: 'Client', onSelect: () => navigate('/clients/new'), enabled: true }]
       : []),
@@ -123,11 +190,10 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
     ...(isAdmin
       ? [{ label: 'Extra access grant', onSelect: () => navigate('/firm/settings/access'), enabled: true }]
       : []),
-    { label: 'Project (Phase 3)', onSelect: () => {}, enabled: false },
     { label: 'Document request (Phase 4)', onSelect: () => {}, enabled: false },
   ];
 
-  // Global search results scoped to Phase 1 working pages
+  // Global search results scoped to active working pages
   const searchablePages = menu.flatMap((g) =>
     g.items.map((i) => ({ ...i, group: g.label }))
   );
@@ -139,13 +205,19 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
       ).slice(0, 5)
     : searchablePages.slice(0, 5);
 
+  const getBadgeValue = (badgeKey?: string): number => {
+    if (badgeKey === 'today') return badges.today;
+    if (badgeKey === 'approvals') return badges.approvals;
+    return 0;
+  };
+
   return (
     <div>
       {/* Demo Banner (Section 13.6) */}
       <div className="demo-bar" role="region" aria-label="Demo environment notice">
         <div className="demo-bar-left">
           <span className="truncate">
-            <strong>Demo with fictional data</strong> — Phase 1 Foundation (nothing is sent externally)
+            <strong>Demo with fictional data</strong> — Phase 3 Work (nothing is sent externally)
           </span>
         </div>
         <button
@@ -173,7 +245,7 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
         >
           <div className="sidebar-top">
             <div className="brand-row">
-              <Link to="/my-work" className="brand-link" title={firm.name}>
+              <Link to="/today" className="brand-link" title={firm.name}>
                 <span className="brand-mark">{firm.logoText}</span>
                 {!collapsed && <span className="truncate">MUSE MBT CRM</span>}
               </Link>
@@ -242,9 +314,9 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
             {menu.map((group) => {
               const isOpen = openGroupId === group.id;
               if (collapsed) {
-                const firstPath = group.items[0]?.path ?? '/my-work';
+                const firstPath = group.items[0]?.path ?? '/today';
                 return (
-                  <Tooltip key={group.id} text={group.label}>
+                  <Tooltip key={group.id} text={group.label} placement="right">
                     <NavLink
                       to={firstPath}
                       className={({ isActive }) =>
@@ -282,15 +354,40 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
                   </button>
                   {isOpen && (
                     <div className="nav-items">
-                      {group.items.map((item) => (
-                        <NavLink
-                          key={item.id}
-                          to={item.path}
-                          className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
-                        >
-                          <span className="truncate">{item.label}</span>
-                        </NavLink>
-                      ))}
+                      {group.items.map((item) => {
+                        const cnt = getBadgeValue(item.badgeKey);
+                        return (
+                          <NavLink
+                            key={item.id}
+                            to={item.path}
+                            className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+                            style={{ justifyContent: 'space-between' }}
+                          >
+                            <span className="truncate">{item.label}</span>
+                            {cnt > 0 && (
+                              <span
+                                className="tabular"
+                                style={{
+                                  minWidth: 20,
+                                  height: 18,
+                                  padding: '0 6px',
+                                  borderRadius: 999,
+                                  fontSize: 12,
+                                  fontWeight: 500,
+                                  lineHeight: '18px',
+                                  textAlign: 'center',
+                                  background: 'var(--status-gray-bg)',
+                                  color: 'var(--status-gray-text)',
+                                  flexShrink: 0,
+                                }}
+                                aria-label={`${cnt} items`}
+                              >
+                                {formatBadgeCount(cnt)}
+                              </span>
+                            )}
+                          </NavLink>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
@@ -396,19 +493,86 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
                   type="button"
                   className="icon-btn"
                   aria-label="Notifications"
+                  style={{ position: 'relative' }}
                   onClick={() => {
-                    setBellOpen((v) => !v);
+                    const next = !bellOpen;
+                    setBellOpen(next);
                     setHelpOpen(false);
+                    if (next) loadNotifications();
                   }}
                 >
                   <Bell size={18} strokeWidth={1.75} />
+                  {badges.notifications > 0 && (
+                    <span
+                      className="tabular"
+                      style={{
+                        position: 'absolute',
+                        top: 2,
+                        right: 2,
+                        minWidth: 16,
+                        height: 16,
+                        padding: '0 4px',
+                        borderRadius: 999,
+                        background: 'var(--brand)',
+                        color: 'var(--brand-text)',
+                        fontSize: 12,
+                        fontWeight: 600,
+                        lineHeight: '16px',
+                        textAlign: 'center',
+                        transform: 'scale(0.85)',
+                        transformOrigin: 'top right',
+                      }}
+                      aria-label={`${badges.notifications} unread`}
+                    >
+                      {formatBadgeCount(badges.notifications)}
+                    </span>
+                  )}
                 </button>
                 {bellOpen && (
-                  <div className="popover-menu" style={{ width: 320, padding: 12 }}>
-                    <p className="t-label" style={{ marginBottom: 8 }}>Notifications</p>
-                    <p className="t-help">
-                      No notifications yet. Work handoffs, review alerts, and approvals arrive in Phase 3.
-                    </p>
+                  <div className="popover-menu" style={{ width: 380, maxWidth: 'calc(100vw - 24px)', padding: 12 }}>
+                    <div className="row-between" style={{ marginBottom: 8 }}>
+                      <p className="t-label">Notifications</p>
+                      {badges.notifications > 0 && (
+                        <button
+                          type="button"
+                          className="sort-btn t-help"
+                          style={{ color: 'var(--brand)' }}
+                          onClick={() => void handleMarkAllRead()}
+                        >
+                          Mark all read
+                        </button>
+                      )}
+                    </div>
+                    {notifications === null ? (
+                      <p className="t-help">Loading…</p>
+                    ) : notifications.length === 0 ? (
+                      <p className="t-help">No notifications right now.</p>
+                    ) : (
+                      <div className="stack-4" style={{ maxHeight: 340, overflowY: 'auto' }}>
+                        {notifications.map((n) => (
+                          <button
+                            key={n.id}
+                            type="button"
+                            className="menu-item"
+                            style={{
+                              height: 'auto',
+                              minHeight: 44,
+                              padding: '8px 10px',
+                              alignItems: 'flex-start',
+                              flexDirection: 'column',
+                              gap: 2,
+                              background: n.readAt ? 'transparent' : 'var(--brand-soft)',
+                            }}
+                            onClick={() => void handleNotificationClick(n)}
+                          >
+                            <span className="t-body" style={{ textAlign: 'left', whiteSpace: 'normal', fontWeight: n.readAt ? 400 : 500 }}>
+                              {n.text}
+                            </span>
+                            <span className="t-help tabular">{formatDateTime(n.createdAt)}</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -427,7 +591,7 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
                 </button>
                 {helpOpen && (
                   <div className="popover-menu" style={{ width: 300, padding: 12 }}>
-                    <p className="t-label" style={{ marginBottom: 8 }}>Phase 1 keyboard shortcuts</p>
+                    <p className="t-label" style={{ marginBottom: 8 }}>Keyboard shortcuts</p>
                     <div className="stack-4 t-help">
                       <div className="row-between"><span>Global search</span><span className="kbd">Ctrl/Cmd + K</span></div>
                       <div className="row-between"><span>Close drawer / dialog</span><span className="kbd">Esc</span></div>

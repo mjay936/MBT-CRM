@@ -147,6 +147,8 @@ export const PHASE1_MENU: readonly MenuGroupDef[] = [
     label: 'My Work',
     icon: 'home',
     items: [
+      { id: 'today', label: 'Today', path: '/today', phase: 3, roles: ALL_ROLES, availableInPhase1: true, badgeKey: 'today' },
+      { id: 'approvals', label: 'Approvals', path: '/approvals', phase: 3, roles: NO_ASSOCIATE, availableInPhase1: true, badgeKey: 'approvals' },
       { id: 'my-work', label: 'Overview', path: '/my-work', phase: 1, roles: ALL_ROLES, availableInPhase1: true },
       { id: 'components', label: 'Component Showcase', path: '/components', phase: 1, roles: ALL_ROLES, availableInPhase1: true },
     ],
@@ -158,6 +160,16 @@ export const PHASE1_MENU: readonly MenuGroupDef[] = [
     items: [
       { id: 'clients', label: 'All Clients', path: '/clients', phase: 2, roles: ALL_ROLES, availableInPhase1: true },
       { id: 'groups', label: 'Groups', path: '/groups', phase: 2, roles: NO_FINANCE, availableInPhase1: true },
+    ],
+  },
+  {
+    id: 'work',
+    label: 'Work',
+    icon: 'briefcase',
+    items: [
+      { id: 'projects', label: 'Projects', path: '/projects', phase: 3, roles: ALL_ROLES, availableInPhase1: true },
+      { id: 'review', label: 'Review', path: '/review', phase: 3, roles: NO_FINANCE, availableInPhase1: true },
+      { id: 'templates', label: 'Templates', path: '/templates', phase: 3, roles: ALL_ROLES, availableInPhase1: true },
     ],
   },
   {

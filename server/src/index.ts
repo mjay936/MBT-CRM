@@ -17,6 +17,7 @@ async function main() {
   // Lightweight DB-backed scheduler tick (idempotent per day)
   const tick = async () => {
     try {
+      await runJobOnceForDay('repeating_work');
       await runJobOnceForDay('access_expiry');
       await runJobOnceForDay('cleanup');
     } catch (err) {

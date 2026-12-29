@@ -17,6 +17,13 @@ import { AuditLogPage } from './pages/settings/AuditLogPage';
 import { ExtraAccessPage } from './pages/settings/ExtraAccessPage';
 import { FirmProfilePage } from './pages/settings/FirmProfilePage';
 import { RolesPermissionsPage } from './pages/settings/RolesPermissionsPage';
+import { ApprovalsPage } from './pages/work/ApprovalsPage';
+import { ProjectDetailPage } from './pages/work/ProjectDetailPage';
+import { ProjectsPage } from './pages/work/ProjectsPage';
+import { ReviewPage } from './pages/work/ReviewPage';
+import { TemplateBuilderPage } from './pages/work/TemplateBuilderPage';
+import { TemplatesPage } from './pages/work/TemplatesPage';
+import { TodayPage } from './pages/work/TodayPage';
 
 function RequireAuth({
   pageTitle,
@@ -67,7 +74,7 @@ function HomeGate() {
     );
   }
   if (!session) return <SignInPage />;
-  return <Navigate to="/my-work" replace />;
+  return <Navigate to="/today" replace />;
 }
 
 export default function App() {
@@ -76,6 +83,22 @@ export default function App() {
       <Routes>
         <Route path="/sign-in" element={<SignInPage />} />
         <Route path="/" element={<HomeGate />} />
+        <Route
+          path="/today"
+          element={
+            <RequireAuth pageTitle="Today">
+              <TodayPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/approvals"
+          element={
+            <RequireAuth pageTitle="Approvals" allowedRoles={['administrator', 'partner', 'lead', 'finance']}>
+              <ApprovalsPage />
+            </RequireAuth>
+          }
+        />
         <Route
           path="/my-work"
           element={
@@ -121,6 +144,46 @@ export default function App() {
           element={
             <RequireAuth pageTitle="Groups" allowedRoles={['administrator', 'partner', 'lead', 'associate']}>
               <GroupsPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/projects"
+          element={
+            <RequireAuth pageTitle="Projects">
+              <ProjectsPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/projects/:id"
+          element={
+            <RequireAuth pageTitle="Project">
+              <ProjectDetailPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/review"
+          element={
+            <RequireAuth pageTitle="Review" allowedRoles={['administrator', 'partner', 'lead', 'associate']}>
+              <ReviewPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/templates"
+          element={
+            <RequireAuth pageTitle="Templates">
+              <TemplatesPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/templates/:id"
+          element={
+            <RequireAuth pageTitle="Template">
+              <TemplateBuilderPage />
             </RequireAuth>
           }
         />

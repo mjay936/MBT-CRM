@@ -3,6 +3,9 @@ import {
   CLIENT_STATUS_LABELS,
   CLIENT_STATUS_TONES,
   CLIENT_TEAM_PLACES,
+  PROJECT_STATUS_LABELS,
+  PROJECT_STATUS_TONES,
+  formatDate,
   formatDateTime,
   formatGrantLabel,
   type ActivityEntry,
@@ -12,6 +15,7 @@ import {
   type ContactLogKind,
   type OwnerResultSource,
   type PaginatedResponse,
+  type ProjectListItem,
   type RelationshipKind,
   type Role,
 } from '@muse/shared';
@@ -46,7 +50,8 @@ export function ClientPage() {
 
   const [detail, setDetail] = useState<ClientDetail | null>(null);
   const [notFound, setNotFound] = useState(false);
-  const [tab, setTab] = useState<'overview' | 'timeline' | 'related' | 'team'>('overview');
+  const [tab, setTab] = useState<'overview' | 'work' | 'timeline' | 'related' | 'team'>('overview');
+  const [clientProjects, setClientProjects] = useState<ProjectListItem[] | null>(null);
   const [timeline, setTimeline] = useState<PaginatedResponse<ActivityEntry> | null>(null);
   const [timelineSearch, setTimelineSearch] = useState('');
   const [staff, setStaff] = useState<{ id: string; name: string; role: Role; active: boolean }[]>([]);
@@ -118,6 +123,11 @@ export function ClientPage() {
   }, [load]);
 
   useEffect(() => {
+    if (tab === 'work' && id) {
+      void apiFetch<{ items: ProjectListItem[] }>(`/api/projects?clientId=${encodeURIComponent(id)}`)
+        .then((r) => setClientProjects(r.items))
+        .catch(() => setClientProjects([]));
+    }
     if (tab === 'timeline') void loadTimeline();
     if (tab === 'related') {
       void apiFetch<PaginatedResponse<ClientListItem>>('/api/clients?pageSize=100')
@@ -320,10 +330,11 @@ export function ClientPage() {
         </div>
       </div>
 
-      {/* Tabs (only Phase 2 working tabs shown per Section 18.2) */}
+      {/* Tabs (only working Phase 1–3 tabs shown per Section 18.2) */}
       <div className="tabs" role="tablist">
         {[
           { id: 'overview', label: 'Overview' },
+          { id: 'work', label: 'Work' },
           { id: 'timeline', label: 'Timeline' },
           { id: 'related', label: 'Related' },
           { id: 'team', label: 'Team' },
@@ -340,6 +351,62 @@ export function ClientPage() {
           </button>
         ))}
       </div>
+
+      {tab === 'work' && (
+        <div className="stack-16">
+          <div className="row-between">
+            <h3 className="t-card">Projects for {detail.displayName}</h3>
+            {canEdit && (
+              <Link to="/projects" className="btn btn-primary">
+                Open projects
+              </Link>
+            )}
+          </div>
+          {!clientProjects ? (
+            <TableSkeleton rows={4} columns={5} />
+          ) : clientProjects.length === 0 ? (
+            <EmptyState
+              title="No projects yet for this client."
+              description="Create a project from a template on the Projects page."
+              action={<Link to="/projects" className="btn btn-outline">Go to Projects</Link>}
+            />
+          ) : (
+            <div className="card card-flush">
+              <div className="table-wrap">
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th>Project</th>
+                      <th>Status</th>
+                      <th>Progress</th>
+                      <th>Assignee</th>
+                      <th>Client due</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {clientProjects.map((p) => (
+                      <tr key={p.id}>
+                        <td>
+                          <Link to={`/projects/${p.id}`} className="t-label">
+                            {p.name}
+                          </Link>
+                          <div className="t-help">{p.serviceName ?? 'Internal'}</div>
+                        </td>
+                        <td>
+                          <StatusBadge tone={PROJECT_STATUS_TONES[p.status]} label={PROJECT_STATUS_LABELS[p.status]} />
+                        </td>
+                        <td className="tabular">{p.doneTasks} of {p.totalTasks}</td>
+                        <td>{p.assigneeName}</td>
+                        <td className="tabular">{formatDate(p.clientDueOn)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {tab === 'overview' && (
         <div className="grid-2" style={{ alignItems: 'start' }}>

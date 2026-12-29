@@ -65,7 +65,7 @@ export function SignInPage() {
     setError(null);
     try {
       await signInDemo(staffId);
-      navigate('/my-work', { replace: true });
+      navigate('/today', { replace: true });
     } catch (err) {
       setError(err instanceof ApiClientError ? err.message : 'Could not sign in. Please try again.');
       setBusyId(null);

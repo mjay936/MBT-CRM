@@ -1,0 +1,24 @@
+-- MUSE MBT CRM — Migration 003 (DOWN): rollback Phase 3 Work domain
+
+DROP TABLE IF EXISTS notifications CASCADE;
+DROP TABLE IF EXISTS approvals CASCADE;
+DROP TABLE IF EXISTS saved_views CASCADE;
+DROP TABLE IF EXISTS project_chat_mentions CASCADE;
+DROP TABLE IF EXISTS project_chat CASCADE;
+DROP TABLE IF EXISTS review_notes CASCADE;
+DROP TABLE IF EXISTS project_participants CASCADE;
+DROP TABLE IF EXISTS task_checklist_items CASCADE;
+DROP TABLE IF EXISTS task_links CASCADE;
+DROP TABLE IF EXISTS tasks CASCADE;
+DROP TABLE IF EXISTS project_sections CASCADE;
+DROP TABLE IF EXISTS projects CASCADE;
+DROP TABLE IF EXISTS repeat_schedules CASCADE;
+DROP TABLE IF EXISTS template_suggestions CASCADE;
+DROP TABLE IF EXISTS template_client_items CASCADE;
+DROP TABLE IF EXISTS template_checklist_items CASCADE;
+DROP TABLE IF EXISTS template_task_links CASCADE;
+DROP TABLE IF EXISTS template_tasks CASCADE;
+DROP TABLE IF EXISTS template_sections CASCADE;
+ALTER TABLE templates DROP CONSTRAINT IF EXISTS fk_templates_current_version;
+DROP TABLE IF EXISTS template_versions CASCADE;
+DROP TABLE IF EXISTS templates CASCADE;

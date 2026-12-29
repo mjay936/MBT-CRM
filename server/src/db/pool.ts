@@ -1,6 +1,10 @@
 import pg from 'pg';
 import { config } from '../config.js';
 
+// Rule 5.9: Calendar days (PostgreSQL DATE, OID 1082) must never shift with time zones
+// or serialize as JS Date objects whose .toString().slice(0, 10) drops the year.
+pg.types.setTypeParser(1082, (val: string) => val);
+
 export const pool = new pg.Pool({
   connectionString: config.databaseUrl,
   max: 20,

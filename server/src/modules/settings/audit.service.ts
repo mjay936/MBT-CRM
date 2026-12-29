@@ -1,6 +1,7 @@
 import { formatRelativeTime, todayInFirmTz, type JobRunEntry } from '@muse/shared';
 import type pg from 'pg';
 import { pool, type Queryable } from '../../db/pool.js';
+import { processRepeatingSchedules } from '../work/work.service.js';
 
 export interface AuditInput {
   actorId: string | null;
@@ -94,6 +95,12 @@ export async function withIdempotency<T>(
 
 export const PHASE1_JOBS = [
   {
+    job: 'repeating_work',
+    label: 'Repeating work',
+    schedule: 'Daily, 1:00 AM ET',
+    description: 'Creates next-period projects that reached their create-ahead date (month-end safe, pauses when client is inactive).',
+  },
+  {
     job: 'access_expiry',
     label: 'Access expiry',
     schedule: 'Every 15 minutes',
@@ -145,7 +152,9 @@ export async function runJobOnceForDay(
 
   try {
     let counts: Record<string, number> = {};
-    if (jobName === 'access_expiry') {
+    if (jobName === 'repeating_work') {
+      counts = await processRepeatingSchedules(pool, runForDay);
+    } else if (jobName === 'access_expiry') {
       const checkRes = await pool.query<{ active_count: string; expired_count: string }>(
         `SELECT
            COUNT(*) FILTER (WHERE revoked_at IS NULL AND (starts_on IS NULL OR starts_on <= $1::date) AND (ends_on IS NULL OR ends_on >= $1::date))::text AS active_count,
