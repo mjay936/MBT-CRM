@@ -24,6 +24,10 @@ import { ReviewPage } from './pages/work/ReviewPage';
 import { TemplateBuilderPage } from './pages/work/TemplateBuilderPage';
 import { TemplatesPage } from './pages/work/TemplatesPage';
 import { TodayPage } from './pages/work/TodayPage';
+import { FilesPage } from './pages/documents/FilesPage';
+import { RequestsPage } from './pages/documents/RequestsPage';
+import { MessagesPage } from './pages/inbox/MessagesPage';
+import { UnassignedPage } from './pages/inbox/UnassignedPage';
 
 function RequireAuth({
   pageTitle,
@@ -148,10 +152,26 @@ export default function App() {
           }
         />
         <Route
+          path="/files"
+          element={
+            <RequireAuth pageTitle="Files">
+              <FilesPage />
+            </RequireAuth>
+          }
+        />
+        <Route
           path="/projects"
           element={
             <RequireAuth pageTitle="Projects">
               <ProjectsPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/requests"
+          element={
+            <RequireAuth pageTitle="Document Requests" allowedRoles={['administrator', 'partner', 'lead', 'associate']}>
+              <RequestsPage />
             </RequireAuth>
           }
         />
@@ -184,6 +204,22 @@ export default function App() {
           element={
             <RequireAuth pageTitle="Template">
               <TemplateBuilderPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/inbox"
+          element={
+            <RequireAuth pageTitle="Messages">
+              <MessagesPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/inbox/unassigned"
+          element={
+            <RequireAuth pageTitle="Unassigned">
+              <UnassignedPage />
             </RequireAuth>
           }
         />

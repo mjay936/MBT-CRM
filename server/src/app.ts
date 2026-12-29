@@ -47,6 +47,7 @@ import {
   type AuthContext,
 } from './modules/access/access.service.js';
 import { registerClientRoutes } from './modules/clients/clients.routes.js';
+import { registerDocumentRoutes } from './modules/documents/documents.routes.js';
 import { registerWorkRoutes } from './modules/work/work.routes.js';
 import {
   PHASE1_JOBS,
@@ -990,7 +991,7 @@ export async function buildApp(opts?: { enableStatic?: boolean; logger?: boolean
 
   app.post('/api/jobs/:job/run', async (request) => {
     const ctx = requireAdmin(request.auth);
-    const params = z.object({ job: z.enum(['repeating_work', 'access_expiry', 'cleanup']) }).parse(request.params);
+    const params = z.object({ job: z.enum(['repeating_work', 'document_reminders', 'access_expiry', 'cleanup']) }).parse(request.params);
     const body = z.object({ forceRerun: z.boolean().optional() }).parse(request.body ?? {});
     const res = await runJobOnceForDay(params.job as Phase1JobName, {
       forceRerun: body.forceRerun ?? true,
@@ -1016,6 +1017,7 @@ export async function buildApp(opts?: { enableStatic?: boolean; logger?: boolean
 
   await registerClientRoutes(app);
   await registerWorkRoutes(app);
+  await registerDocumentRoutes(app);
 
   // Optional static serving for built frontend
   const webDist = path.resolve(__dirname, '../../web/dist');

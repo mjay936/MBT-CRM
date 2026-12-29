@@ -68,7 +68,7 @@ export async function registerClientRoutes(app: FastifyInstance): Promise<void> 
   app.get('/api/search', async (request) => {
     const ctx = requireAuth(request.auth);
     const { q } = z.object({ q: z.string().trim().max(120).default('') }).parse(request.query);
-    if (q.length < 2) return { clients: [] };
+    if (q.length < 2) return { clients: [], documents: [], projects: [] };
 
     const scope = buildClientScopeSql(ctx, 2, 'c');
     const res = await pool.query<Record<string, unknown>>(
@@ -81,6 +81,24 @@ export async function registerClientRoutes(app: FastifyInstance): Promise<void> 
        LIMIT 5`,
       [`%${q}%`, ...scope.params]
     );
+    const docRes = await pool.query<Record<string, unknown>>(
+      `SELECT d.id, d.display_name, d.doc_type, d.folder_year, c.display_name AS client_name
+       FROM documents d JOIN clients c ON c.id = d.client_id
+       WHERE d.deleted_at IS NULL AND c.deleted_at IS NULL AND ${scope.sql}
+         AND (d.display_name ILIKE $1 OR c.display_name ILIKE $1)
+       ORDER BY d.updated_at DESC
+       LIMIT 5`,
+      [`%${q}%`, ...scope.params]
+    );
+    const projRes = await pool.query<Record<string, unknown>>(
+      `SELECT p.id, p.name, c.display_name AS client_name
+       FROM projects p LEFT JOIN clients c ON c.id = p.client_id
+       WHERE p.deleted_at IS NULL AND (p.client_id IS NULL OR ${scope.sql})
+         AND (p.name ILIKE $1 OR COALESCE(c.display_name,'') ILIKE $1)
+       ORDER BY p.updated_at DESC
+       LIMIT 5`,
+      [`%${q}%`, ...scope.params]
+    );
     return {
       clients: res.rows.map((r) => ({
         id: String(r.id),
@@ -88,6 +106,18 @@ export async function registerClientRoutes(app: FastifyInstance): Promise<void> 
         displayName: String(r.display_name),
         type: String(r.type),
         status: String(r.status),
+      })),
+      documents: docRes.rows.map((d) => ({
+        id: String(d.id),
+        displayName: String(d.display_name),
+        docType: String(d.doc_type),
+        folderLabel: d.folder_year === null ? 'Registration Papers' : String(d.folder_year),
+        clientName: String(d.client_name),
+      })),
+      projects: projRes.rows.map((p) => ({
+        id: String(p.id),
+        name: String(p.name),
+        clientName: p.client_name ? String(p.client_name) : 'Internal',
       })),
     };
   });

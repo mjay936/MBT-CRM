@@ -9,6 +9,7 @@ import {
 } from '@muse/shared';
 import { closePool, withTransaction } from './pool.js';
 import { seedDemoClients } from './seed-clients.js';
+import { seedPhase4DocumentsAndInbox } from './seed-documents.js';
 import { seedPhase3Work } from './seed-work.js';
 
 interface SeedPerson {
@@ -196,6 +197,9 @@ export async function seedDatabase(): Promise<void> {
 
     // 8. Phase 3 templates (all 30 Appendix B), projects, review, approvals
     await seedPhase3Work(client);
+
+    // 9. Phase 4 documents, requests, inbox, unassigned, client logins
+    await seedPhase4DocumentsAndInbox(client);
   });
 }
 

@@ -22,7 +22,8 @@ import {
   validationError,
 } from '../../lib/errors.js';
 import { redactBillingFields, requireAuth, type AuthContext } from '../access/access.service.js';
-import { writeActivity } from '../clients/clients.service.js';
+import { buildClientScopeSql, writeActivity } from '../clients/clients.service.js';
+import { canManageUnassignedInbox } from '../documents/documents.service.js';
 import { formatConflictMessage, writeAuditLog } from '../settings/audit.service.js';
 import { addDaysIso } from './repeat.js';
 import {
@@ -374,9 +375,26 @@ export async function registerWorkRoutes(app: FastifyInstance): Promise<void> {
       `SELECT COUNT(*)::text AS cnt FROM notifications WHERE staff_id = $1 AND read_at IS NULL`,
       [ctx.user.id]
     );
+    const cScope = buildClientScopeSql(ctx, 1, 'c');
+    const msgRes = await pool.query<{ cnt: string }>(
+      `SELECT COUNT(*)::text AS cnt
+       FROM messages m JOIN clients c ON c.id = m.client_id
+       WHERE m.deleted_at IS NULL AND c.deleted_at IS NULL
+         AND m.direction = 'in' AND m.read_at IS NULL
+         AND ${cScope.sql}`,
+      cScope.params
+    );
+    const unassignedRes = canManageUnassignedInbox(ctx)
+      ? await pool.query<{ cnt: string }>(
+          `SELECT COUNT(*)::text AS cnt FROM messages
+           WHERE deleted_at IS NULL AND client_id IS NULL AND not_client_related = false`
+        )
+      : { rows: [{ cnt: '0' }] };
     return {
       today: Number(todayRes.rows[0].cnt),
       approvals: Number(approvalsRes.rows[0].cnt),
+      messages: Number(msgRes.rows[0].cnt),
+      unassigned: Number(unassignedRes.rows[0].cnt),
       notifications: Number(notifRes.rows[0].cnt),
     };
   });
@@ -1136,12 +1154,23 @@ export async function registerWorkRoutes(app: FastifyInstance): Promise<void> {
         throw validationError('Enter a reason for this status change.');
       }
 
-      // Rule 7.5: Block completing project while required tasks or Must fix notes are open
+      // Rule 7.5: Block completing project while required tasks, Must fix notes, or required client items are open
       if (input.status === 'completed') {
         const detail = await getProjectDetail(client, ctx, id);
         if (detail && detail.completionBlockers.length > 0) {
           throw validationError(
             `You can't complete this yet. Still open: ${detail.completionBlockers.map((b) => b.label).join('; ')}`
+          );
+        }
+        const openReq = await client.query<{ name: string }>(
+          `SELECT name FROM document_request_items
+           WHERE project_id = $1::uuid AND deleted_at IS NULL AND required = true
+             AND status IN ('not_sent','requested','received','rejected')`,
+          [id]
+        );
+        if (openReq.rows.length > 0) {
+          throw validationError(
+            `You can't complete this yet. Required client items still open: ${openReq.rows.map((r) => r.name).join(', ')}`
           );
         }
       }

@@ -28,7 +28,7 @@ async function signIn(email: string): Promise<{ id: string; role: Role; cookie: 
 }
 
 beforeAll(async () => {
-  await pool.query('DROP TABLE IF EXISTS notifications, approvals, saved_views, project_chat_mentions, project_chat, review_notes, project_participants, task_checklist_items, task_links, tasks, project_sections, projects, repeat_schedules, template_suggestions, template_client_items, template_checklist_items, template_task_links, template_tasks, template_sections, template_versions, templates, activity, pinned_notes, contact_log, payment_authorizations, owner_year_results, taggings, tags, custom_field_values, custom_fields, recent_clients, favorites, client_group_members, client_groups, client_team, client_relationships, client_filing_states, client_addresses, client_contacts, retired_client_ids, clients, job_runs, request_keys, audit_log, settings, sessions, staff_preferences, access_grant_clients, access_grants, role_permissions, staff, schema_migrations CASCADE');
+  await pool.query('DROP TABLE IF EXISTS client_login_shares, client_logins, sender_rules, thread_projects, message_attachments, messages, reminder_logs, document_request_items, document_requests, document_versions, documents, notifications, approvals, saved_views, project_chat_mentions, project_chat, review_notes, project_participants, task_checklist_items, task_links, tasks, project_sections, projects, repeat_schedules, template_suggestions, template_client_items, template_checklist_items, template_task_links, template_tasks, template_sections, template_versions, templates, activity, pinned_notes, contact_log, payment_authorizations, owner_year_results, taggings, tags, custom_field_values, custom_fields, recent_clients, favorites, client_group_members, client_groups, client_team, client_relationships, client_filing_states, client_addresses, client_contacts, retired_client_ids, clients, job_runs, request_keys, audit_log, settings, sessions, staff_preferences, access_grant_clients, access_grants, role_permissions, staff, schema_migrations CASCADE');
   await pool.query('DROP FUNCTION IF EXISTS prevent_audit_log_mutation() CASCADE');
 
   await runMigrations('up');
@@ -129,7 +129,7 @@ describe('Role Scope Isolation Across All 5 Roles (Rules 3.1, 3.2, 3.3, 8.4)', (
     expect(await check('maya.chen@example.com')).toBe(4);    // Dana, Chris, Dental, Realty
     expect(await check('sam.ortiz@example.com')).toBe(3);    // Victor, Gas, Patel
     expect(await check('taylor.brooks@example.com')).toBe(9); // Only activated clients (excludes 2 Onboarding drafts!)
-    expect(await check('nina.alvarez@example.com')).toBe(0);  // Associate with no projects yet
+    expect(await check('nina.alvarez@example.com')).toBe(1);  // Rule 3.7: reaches Dana Whitfield via open assigned 1040 project
   });
 
   it('refuses cross-tree client read with generic message (Rule 3.3)', async () => {
@@ -286,6 +286,6 @@ describe('Role Scope Isolation Across All 5 Roles (Rules 3.1, 3.2, 3.3, 8.4)', (
 
     await app.inject({ method: 'POST', url: `/api/access-grants/${grantId}/revoke`, headers: { cookie: admin.cookie }, payload: {} });
     const shrunk = await app.inject({ method: 'GET', url: '/api/clients?pageSize=100', headers: { cookie: nina.cookie } });
-    expect(shrunk.json().total).toBe(0);
+    expect(shrunk.json().total).toBe(1); // Back to Dana Whitfield (open assigned work)
   });
 });

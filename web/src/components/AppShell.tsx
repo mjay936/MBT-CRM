@@ -46,7 +46,22 @@ interface SearchClientHit {
 interface BadgeCounts {
   today: number;
   approvals: number;
+  messages: number;
+  unassigned: number;
   notifications: number;
+}
+
+interface SearchDocHit {
+  id: string;
+  displayName: string;
+  folderLabel: string;
+  clientName: string;
+}
+
+interface SearchProjHit {
+  id: string;
+  name: string;
+  clientName: string;
 }
 
 export function AppShell({ pageTitle, children }: { pageTitle: string; children: ReactNode }) {
@@ -59,9 +74,11 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [clientHits, setClientHits] = useState<SearchClientHit[]>([]);
+  const [docHits, setDocHits] = useState<SearchDocHit[]>([]);
+  const [projHits, setProjHits] = useState<SearchProjHit[]>([]);
   const [bellOpen, setBellOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-  const [badges, setBadges] = useState<BadgeCounts>({ today: 0, approvals: 0, notifications: 0 });
+  const [badges, setBadges] = useState<BadgeCounts>({ today: 0, approvals: 0, messages: 0, unassigned: 0, notifications: 0 });
   const [notifications, setNotifications] = useState<NotificationItem[] | null>(null);
 
   const menu: MenuGroupDef[] = session?.phase1Menu ?? [];
@@ -113,16 +130,28 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  // Live scoped client search (Ctrl/Cmd + K, never SSN/EIN)
+  // Live scoped global search (Ctrl/Cmd + K, never SSN/EIN)
   useEffect(() => {
     if (!searchOpen || searchQuery.trim().length < 2) {
       setClientHits([]);
+      setDocHits([]);
+      setProjHits([]);
       return;
     }
     const timer = window.setTimeout(() => {
-      void apiFetch<{ clients: SearchClientHit[] }>(`/api/search?q=${encodeURIComponent(searchQuery.trim())}`)
-        .then((res) => setClientHits(res.clients))
-        .catch(() => setClientHits([]));
+      void apiFetch<{ clients: SearchClientHit[]; documents?: SearchDocHit[]; projects?: SearchProjHit[] }>(
+        `/api/search?q=${encodeURIComponent(searchQuery.trim())}`
+      )
+        .then((res) => {
+          setClientHits(res.clients ?? []);
+          setDocHits(res.documents ?? []);
+          setProjHits(res.projects ?? []);
+        })
+        .catch(() => {
+          setClientHits([]);
+          setDocHits([]);
+          setProjHits([]);
+        });
     }, 180);
     return () => window.clearTimeout(timer);
   }, [searchOpen, searchQuery]);
@@ -186,11 +215,13 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
     ...(canCreateClient
       ? [{ label: 'Client', onSelect: () => navigate('/clients/new'), enabled: true }]
       : []),
+    ...(user.role !== 'finance'
+      ? [{ label: 'Document request', onSelect: () => navigate('/requests'), enabled: true }]
+      : []),
     { label: 'Contact log', onSelect: () => navigate('/inbox/contact-log'), enabled: true },
     ...(isAdmin
       ? [{ label: 'Extra access grant', onSelect: () => navigate('/firm/settings/access'), enabled: true }]
       : []),
-    { label: 'Document request (Phase 4)', onSelect: () => {}, enabled: false },
   ];
 
   // Global search results scoped to active working pages
@@ -208,6 +239,8 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
   const getBadgeValue = (badgeKey?: string): number => {
     if (badgeKey === 'today') return badges.today;
     if (badgeKey === 'approvals') return badges.approvals;
+    if (badgeKey === 'messages') return badges.messages;
+    if (badgeKey === 'unassigned') return badges.unassigned;
     return 0;
   };
 
@@ -217,7 +250,7 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
       <div className="demo-bar" role="region" aria-label="Demo environment notice">
         <div className="demo-bar-left">
           <span className="truncate">
-            <strong>Demo with fictional data</strong> — Phase 3 Work (nothing is sent externally)
+            <strong>Demo with fictional data</strong> — Phase 4 Documents &amp; Inbox (nothing is sent externally)
           </span>
         </div>
         <button
@@ -645,6 +678,44 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
               ))}
             </div>
           )}
+          {projHits.length > 0 && (
+            <div className="stack-4">
+              <span className="t-help">Projects</span>
+              {projHits.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  className="menu-item"
+                  onClick={() => {
+                    setSearchOpen(false);
+                    navigate(`/projects/${p.id}`);
+                  }}
+                >
+                  <span style={{ flex: 1 }}>{p.name}</span>
+                  <span className="t-help">{p.clientName}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {docHits.length > 0 && (
+            <div className="stack-4">
+              <span className="t-help">Documents</span>
+              {docHits.map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  className="menu-item"
+                  onClick={() => {
+                    setSearchOpen(false);
+                    navigate('/files');
+                  }}
+                >
+                  <span style={{ flex: 1 }}>{d.displayName}</span>
+                  <span className="t-help">{d.folderLabel}</span>
+                </button>
+              ))}
+            </div>
+          )}
           <div className="stack-4">
             <span className="t-help">Pages</span>
             {matchingPages.length === 0 ? (
@@ -667,7 +738,7 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
             )}
           </div>
           <p className="t-help">
-            Global search never queries full SSN or EIN values. Client, project, document, and invoice search join in Phases 2–6 as each module is built.
+            Global search never queries full SSN, EIN, or client password values.
           </p>
         </div>
       </Modal>

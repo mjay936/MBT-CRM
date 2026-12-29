@@ -1,6 +1,7 @@
 import { formatRelativeTime, todayInFirmTz, type JobRunEntry } from '@muse/shared';
 import type pg from 'pg';
 import { pool, type Queryable } from '../../db/pool.js';
+import { processDocumentReminders } from '../documents/documents.service.js';
 import { processRepeatingSchedules } from '../work/work.service.js';
 
 export interface AuditInput {
@@ -101,6 +102,12 @@ export const PHASE1_JOBS = [
     description: 'Creates next-period projects that reached their create-ahead date (month-end safe, pauses when client is inactive).',
   },
   {
+    job: 'document_reminders',
+    label: 'Document reminders',
+    schedule: 'Mon–Fri, 9:00 AM ET',
+    description: 'Sends one combined simulated reminder per client for overdue/due-soon document requests (stops at 4 unanswered).',
+  },
+  {
     job: 'access_expiry',
     label: 'Access expiry',
     schedule: 'Every 15 minutes',
@@ -154,6 +161,8 @@ export async function runJobOnceForDay(
     let counts: Record<string, number> = {};
     if (jobName === 'repeating_work') {
       counts = await processRepeatingSchedules(pool, runForDay);
+    } else if (jobName === 'document_reminders') {
+      counts = await processDocumentReminders(pool, runForDay);
     } else if (jobName === 'access_expiry') {
       const checkRes = await pool.query<{ active_count: string; expired_count: string }>(
         `SELECT

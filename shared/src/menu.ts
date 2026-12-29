@@ -160,6 +160,7 @@ export const PHASE1_MENU: readonly MenuGroupDef[] = [
     items: [
       { id: 'clients', label: 'All Clients', path: '/clients', phase: 2, roles: ALL_ROLES, availableInPhase1: true },
       { id: 'groups', label: 'Groups', path: '/groups', phase: 2, roles: NO_FINANCE, availableInPhase1: true },
+      { id: 'files', label: 'Files', path: '/files', phase: 4, roles: ALL_ROLES, availableInPhase1: true },
     ],
   },
   {
@@ -168,6 +169,7 @@ export const PHASE1_MENU: readonly MenuGroupDef[] = [
     icon: 'briefcase',
     items: [
       { id: 'projects', label: 'Projects', path: '/projects', phase: 3, roles: ALL_ROLES, availableInPhase1: true },
+      { id: 'requests', label: 'Document Requests', path: '/requests', phase: 4, roles: NO_FINANCE, availableInPhase1: true },
       { id: 'review', label: 'Review', path: '/review', phase: 3, roles: NO_FINANCE, availableInPhase1: true },
       { id: 'templates', label: 'Templates', path: '/templates', phase: 3, roles: ALL_ROLES, availableInPhase1: true },
     ],
@@ -177,6 +179,17 @@ export const PHASE1_MENU: readonly MenuGroupDef[] = [
     label: 'Inbox',
     icon: 'inbox',
     items: [
+      { id: 'messages', label: 'Messages', path: '/inbox', phase: 4, roles: ALL_ROLES, availableInPhase1: true, badgeKey: 'messages' },
+      {
+        id: 'unassigned',
+        label: 'Unassigned',
+        path: '/inbox/unassigned',
+        phase: 4,
+        roles: ['administrator'],
+        availableInPhase1: true,
+        unlockedByGrant: 'manage_unassigned_inbox',
+        badgeKey: 'unassigned',
+      },
       { id: 'contact-log', label: 'Contact Log', path: '/inbox/contact-log', phase: 2, roles: ALL_ROLES, availableInPhase1: true },
     ],
   },

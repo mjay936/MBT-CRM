@@ -43,8 +43,24 @@ export function buildClientScopeSql(
   } else if (role === 'finance') {
     // Section 3 table: Finance sees all activated clients
     clauses.push(`${alias}.activated_at IS NOT NULL`);
+  } else if (role === 'associate') {
+    // Rule 3.7: An Associate reaches a client only through open assigned work (or explicit grant below)
+    params.push(userId);
+    const p = `$${startParamIndex + params.length - 1}::uuid`;
+    clauses.push(
+      `EXISTS (
+         SELECT 1 FROM projects ap
+         WHERE ap.client_id = ${alias}.id
+           AND ap.deleted_at IS NULL
+           AND ap.status NOT IN ('completed', 'cancelled')
+           AND (
+             ap.assignee_id = ${p}
+             OR ap.reviewer_id = ${p}
+             OR EXISTS (SELECT 1 FROM tasks at WHERE at.project_id = ap.id AND at.assignee_id = ${p} AND at.status <> 'done')
+           )
+       )`
+    );
   }
-  // Associate reaches clients through assigned work (Phase 3) OR explicit access grants below
 
   // Check active extra access grants widening client visibility (Rule 3.4 & 3.8)
   const relevantGrants = ctx.activeGrants.filter((g) =>
