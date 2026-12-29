@@ -6,6 +6,7 @@ import {
   ChevronRight,
   HelpCircle,
   Home,
+  Inbox,
   LogOut,
   Menu,
   Moon,
@@ -20,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { apiFetch } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { Modal } from './ui/Overlays';
 import { Avatar, Button, StatusBadge, Tooltip } from './ui/Primitives';
@@ -28,7 +30,16 @@ const GROUP_ICONS: Record<string, ReactNode> = {
   home: <Home size={20} strokeWidth={1.75} aria-hidden="true" />,
   building: <Building2 size={20} strokeWidth={1.75} aria-hidden="true" />,
   users: <Users size={20} strokeWidth={1.75} aria-hidden="true" />,
+  inbox: <Inbox size={20} strokeWidth={1.75} aria-hidden="true" />,
 };
+
+interface SearchClientHit {
+  id: string;
+  publicId: string;
+  displayName: string;
+  type: string;
+  status: string;
+}
 
 export function AppShell({ pageTitle, children }: { pageTitle: string; children: ReactNode }) {
   const { session, signOut, updatePreferences } = useAuth();
@@ -39,6 +50,7 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
   const [newMenuOpen, setNewMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [clientHits, setClientHits] = useState<SearchClientHit[]>([]);
   const [bellOpen, setBellOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
 
@@ -69,10 +81,25 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  // Live scoped client search (Ctrl/Cmd + K, never SSN/EIN)
+  useEffect(() => {
+    if (!searchOpen || searchQuery.trim().length < 2) {
+      setClientHits([]);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      void apiFetch<{ clients: SearchClientHit[] }>(`/api/search?q=${encodeURIComponent(searchQuery.trim())}`)
+        .then((res) => setClientHits(res.clients))
+        .catch(() => setClientHits([]));
+    }, 180);
+    return () => window.clearTimeout(timer);
+  }, [searchOpen, searchQuery]);
+
   if (!session) return null;
 
   const { user, firm, activeGrants, preferences } = session;
   const isAdmin = user.role === 'administrator';
+  const canCreateClient = ['administrator', 'partner', 'lead'].includes(user.role);
   const isDark = document.documentElement.classList.contains('dark');
 
   const toggleSidebar = () => {
@@ -88,18 +115,14 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
     navigate('/sign-in');
   };
 
-  // Phase 1 quick-create items only (no dead buttons — unbuilt phases shown clearly as coming in later phases)
   const newItems = [
-    ...(isAdmin
-      ? [
-          {
-            label: 'Extra access grant',
-            onSelect: () => navigate('/firm/settings/access'),
-            enabled: true,
-          },
-        ]
+    ...(canCreateClient
+      ? [{ label: 'Client', onSelect: () => navigate('/clients/new'), enabled: true }]
       : []),
-    { label: 'Client (Phase 2)', onSelect: () => {}, enabled: false },
+    { label: 'Contact log', onSelect: () => navigate('/inbox/contact-log'), enabled: true },
+    ...(isAdmin
+      ? [{ label: 'Extra access grant', onSelect: () => navigate('/firm/settings/access'), enabled: true }]
+      : []),
     { label: 'Project (Phase 3)', onSelect: () => {}, enabled: false },
     { label: 'Document request (Phase 4)', onSelect: () => {}, enabled: false },
   ];
@@ -434,11 +457,30 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
             autoFocus
             type="text"
             className="input"
-            placeholder="Search pages permitted for your role…"
+            placeholder="Search clients, Client IDs, or pages…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             aria-label="Global search query"
           />
+          {clientHits.length > 0 && (
+            <div className="stack-4">
+              <span className="t-help">Clients</span>
+              {clientHits.map((c) => (
+                <button
+                  key={c.id}
+                  type="button"
+                  className="menu-item"
+                  onClick={() => {
+                    setSearchOpen(false);
+                    navigate(`/clients/${c.id}`);
+                  }}
+                >
+                  <span style={{ flex: 1 }}>{c.displayName}</span>
+                  <span className="t-help tabular">{c.publicId}</span>
+                </button>
+              ))}
+            </div>
+          )}
           <div className="stack-4">
             <span className="t-help">Pages</span>
             {matchingPages.length === 0 ? (

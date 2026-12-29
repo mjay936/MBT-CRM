@@ -45,10 +45,11 @@ async function signInAs(staffId: string): Promise<string> {
 
 beforeAll(async () => {
   // Roll back if previously migrated to verify clean reversible cycle
-  await pool.query('DROP TABLE IF EXISTS job_runs, request_keys, audit_log, settings, sessions, staff_preferences, access_grant_clients, access_grants, role_permissions, staff, schema_migrations CASCADE');
+  await pool.query('DROP TABLE IF EXISTS activity, pinned_notes, contact_log, payment_authorizations, owner_year_results, taggings, tags, custom_field_values, custom_fields, recent_clients, favorites, client_group_members, client_groups, client_team, client_relationships, client_filing_states, client_addresses, client_contacts, retired_client_ids, clients, job_runs, request_keys, audit_log, settings, sessions, staff_preferences, access_grant_clients, access_grants, role_permissions, staff, schema_migrations CASCADE');
   await pool.query('DROP FUNCTION IF EXISTS prevent_audit_log_mutation() CASCADE');
 
   await runMigrations('up');
+  await runMigrations('down');
   await runMigrations('down');
   await runMigrations('up');
   await seedDatabase();

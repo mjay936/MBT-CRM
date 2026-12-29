@@ -7,12 +7,28 @@ import { ComponentShowcasePage } from './pages/ComponentShowcasePage';
 import { ErrorBoundary, NoAccessPage, NotFoundPage } from './pages/ErrorPages';
 import { OverviewPage } from './pages/OverviewPage';
 import { SignInPage } from './pages/SignInPage';
+import { ClientPage } from './pages/clients/ClientPage';
+import { ClientsPage } from './pages/clients/ClientsPage';
+import { ContactLogPage } from './pages/clients/ContactLogPage';
+import { GroupsPage } from './pages/clients/GroupsPage';
+import { OnboardingPage } from './pages/clients/OnboardingPage';
+import { FieldsTagsPage } from './pages/settings/FieldsTagsPage';
 import { AuditLogPage } from './pages/settings/AuditLogPage';
 import { ExtraAccessPage } from './pages/settings/ExtraAccessPage';
 import { FirmProfilePage } from './pages/settings/FirmProfilePage';
 import { RolesPermissionsPage } from './pages/settings/RolesPermissionsPage';
 
-function RequireAuth({ pageTitle, adminOnly = false, children }: { pageTitle: string; adminOnly?: boolean; children: ReactNode }) {
+function RequireAuth({
+  pageTitle,
+  adminOnly = false,
+  allowedRoles,
+  children,
+}: {
+  pageTitle: string;
+  adminOnly?: boolean;
+  allowedRoles?: readonly string[];
+  children: ReactNode;
+}) {
   const { session, loading } = useAuth();
   if (loading) {
     return (
@@ -24,6 +40,13 @@ function RequireAuth({ pageTitle, adminOnly = false, children }: { pageTitle: st
   }
   if (!session) return <Navigate to="/sign-in" replace />;
   if (adminOnly && session.user.role !== 'administrator') {
+    return (
+      <AppShell pageTitle="Access denied">
+        <NoAccessPage />
+      </AppShell>
+    );
+  }
+  if (allowedRoles && !allowedRoles.includes(session.user.role)) {
     return (
       <AppShell pageTitle="Access denied">
         <NoAccessPage />
@@ -70,6 +93,46 @@ export default function App() {
           }
         />
         <Route
+          path="/clients"
+          element={
+            <RequireAuth pageTitle="All Clients">
+              <ClientsPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/clients/new"
+          element={
+            <RequireAuth pageTitle="New client" allowedRoles={['administrator', 'partner', 'lead']}>
+              <OnboardingPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/clients/:id"
+          element={
+            <RequireAuth pageTitle="Client">
+              <ClientPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/groups"
+          element={
+            <RequireAuth pageTitle="Groups" allowedRoles={['administrator', 'partner', 'lead', 'associate']}>
+              <GroupsPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/inbox/contact-log"
+          element={
+            <RequireAuth pageTitle="Contact Log">
+              <ContactLogPage />
+            </RequireAuth>
+          }
+        />
+        <Route
           path="/firm/settings"
           element={<Navigate to="/firm/settings/firm" replace />}
         />
@@ -94,6 +157,14 @@ export default function App() {
           element={
             <RequireAuth pageTitle="Settings" adminOnly>
               <ExtraAccessPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/firm/settings/fields"
+          element={
+            <RequireAuth pageTitle="Settings" adminOnly>
+              <FieldsTagsPage />
             </RequireAuth>
           }
         />

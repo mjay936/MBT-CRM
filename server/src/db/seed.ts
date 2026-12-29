@@ -8,6 +8,7 @@ import {
   type Role,
 } from '@muse/shared';
 import { closePool, withTransaction } from './pool.js';
+import { seedDemoClients } from './seed-clients.js';
 
 interface SeedPerson {
   name: string;
@@ -188,6 +189,9 @@ export async function seedDatabase(): Promise<void> {
        ON CONFLICT (job, run_for_day) DO NOTHING`,
       [today]
     );
+
+    // 7. Phase 2 demo clients (Section 17.2)
+    await seedDemoClients(client);
   });
 }
 

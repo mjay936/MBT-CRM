@@ -46,6 +46,7 @@ import {
   resolveAuthContext,
   type AuthContext,
 } from './modules/access/access.service.js';
+import { registerClientRoutes } from './modules/clients/clients.routes.js';
 import {
   PHASE1_JOBS,
   formatConflictMessage,
@@ -979,6 +980,8 @@ export async function buildApp(opts?: { enableStatic?: boolean; logger?: boolean
       ],
     };
   });
+
+  await registerClientRoutes(app);
 
   // Optional static serving for built frontend
   const webDist = path.resolve(__dirname, '../../web/dist');

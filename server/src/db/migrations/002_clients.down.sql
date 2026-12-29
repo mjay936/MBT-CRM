@@ -1,0 +1,24 @@
+-- MUSE MBT CRM — Migration 002 (DOWN): rollback Phase 2 Clients domain
+
+ALTER TABLE access_grant_clients DROP CONSTRAINT IF EXISTS fk_access_grant_clients_client;
+
+DROP TABLE IF EXISTS activity CASCADE;
+DROP TABLE IF EXISTS pinned_notes CASCADE;
+DROP TABLE IF EXISTS contact_log CASCADE;
+DROP TABLE IF EXISTS payment_authorizations CASCADE;
+DROP TABLE IF EXISTS owner_year_results CASCADE;
+DROP TABLE IF EXISTS taggings CASCADE;
+DROP TABLE IF EXISTS tags CASCADE;
+DROP TABLE IF EXISTS custom_field_values CASCADE;
+DROP TABLE IF EXISTS custom_fields CASCADE;
+DROP TABLE IF EXISTS recent_clients CASCADE;
+DROP TABLE IF EXISTS favorites CASCADE;
+DROP TABLE IF EXISTS client_group_members CASCADE;
+DROP TABLE IF EXISTS client_groups CASCADE;
+DROP TABLE IF EXISTS client_team CASCADE;
+DROP TABLE IF EXISTS client_relationships CASCADE;
+DROP TABLE IF EXISTS client_filing_states CASCADE;
+DROP TABLE IF EXISTS client_addresses CASCADE;
+DROP TABLE IF EXISTS client_contacts CASCADE;
+DROP TABLE IF EXISTS retired_client_ids CASCADE;
+DROP TABLE IF EXISTS clients CASCADE;

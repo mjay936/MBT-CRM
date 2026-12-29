@@ -140,7 +140,7 @@ export const TARGET_MENU: readonly MenuGroupDef[] = [
   },
 ] as const;
 
-/** Phase 1 active sidebar items only (Section 18.2: no unbuilt pages in sidebar) */
+/** Active sidebar items for completed phases (Section 18.2: no unbuilt pages in sidebar) */
 export const PHASE1_MENU: readonly MenuGroupDef[] = [
   {
     id: 'foundation',
@@ -152,6 +152,23 @@ export const PHASE1_MENU: readonly MenuGroupDef[] = [
     ],
   },
   {
+    id: 'clients',
+    label: 'Clients',
+    icon: 'users',
+    items: [
+      { id: 'clients', label: 'All Clients', path: '/clients', phase: 2, roles: ALL_ROLES, availableInPhase1: true },
+      { id: 'groups', label: 'Groups', path: '/groups', phase: 2, roles: NO_FINANCE, availableInPhase1: true },
+    ],
+  },
+  {
+    id: 'inbox',
+    label: 'Inbox',
+    icon: 'inbox',
+    items: [
+      { id: 'contact-log', label: 'Contact Log', path: '/inbox/contact-log', phase: 2, roles: ALL_ROLES, availableInPhase1: true },
+    ],
+  },
+  {
     id: 'firm',
     label: 'Firm',
     icon: 'building',
@@ -159,6 +176,7 @@ export const PHASE1_MENU: readonly MenuGroupDef[] = [
       { id: 'settings-firm', label: 'Firm profile', path: '/firm/settings/firm', phase: 1, roles: ['administrator'], availableInPhase1: true },
       { id: 'settings-roles', label: 'Roles and permissions', path: '/firm/settings/roles', phase: 1, roles: ['administrator'], availableInPhase1: true },
       { id: 'settings-access', label: 'Extra access', path: '/firm/settings/access', phase: 1, roles: ['administrator'], availableInPhase1: true },
+      { id: 'settings-fields', label: 'Client fields & tags', path: '/firm/settings/fields', phase: 2, roles: ['administrator'], availableInPhase1: true },
       { id: 'settings-audit', label: 'Audit log', path: '/firm/settings/audit', phase: 1, roles: ['administrator'], availableInPhase1: true },
     ],
   },
