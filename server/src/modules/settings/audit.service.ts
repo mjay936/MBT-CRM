@@ -1,6 +1,7 @@
 import { formatRelativeTime, todayInFirmTz, type JobRunEntry } from '@muse/shared';
 import type pg from 'pg';
 import { pool, type Queryable } from '../../db/pool.js';
+import { processAppointmentReminders } from '../calendar/calendar.routes.js';
 import { processDocumentReminders } from '../documents/documents.service.js';
 import { processRepeatingSchedules } from '../work/work.service.js';
 
@@ -108,6 +109,12 @@ export const PHASE1_JOBS = [
     description: 'Sends one combined simulated reminder per client for overdue/due-soon document requests (stops at 4 unanswered).',
   },
   {
+    job: 'appointment_reminders',
+    label: 'Appointment reminders',
+    schedule: 'Every 30 minutes',
+    description: 'Logs simulated 1-day and 1-hour reminders for upcoming scheduled appointments (nothing sent externally).',
+  },
+  {
     job: 'access_expiry',
     label: 'Access expiry',
     schedule: 'Every 15 minutes',
@@ -163,6 +170,8 @@ export async function runJobOnceForDay(
       counts = await processRepeatingSchedules(pool, runForDay);
     } else if (jobName === 'document_reminders') {
       counts = await processDocumentReminders(pool, runForDay);
+    } else if (jobName === 'appointment_reminders') {
+      counts = await processAppointmentReminders();
     } else if (jobName === 'access_expiry') {
       const checkRes = await pool.query<{ active_count: string; expired_count: string }>(
         `SELECT

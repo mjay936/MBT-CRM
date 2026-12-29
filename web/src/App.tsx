@@ -28,6 +28,10 @@ import { FilesPage } from './pages/documents/FilesPage';
 import { RequestsPage } from './pages/documents/RequestsPage';
 import { MessagesPage } from './pages/inbox/MessagesPage';
 import { UnassignedPage } from './pages/inbox/UnassignedPage';
+import { DeadlinesPage } from './pages/deadlines/DeadlinesPage';
+import { PayrollPage } from './pages/payroll/PayrollPage';
+import { PayrollDetailPage } from './pages/payroll/PayrollDetailPage';
+import { CalendarPage } from './pages/calendar/CalendarPage';
 
 function RequireAuth({
   pageTitle,
@@ -180,6 +184,38 @@ export default function App() {
           element={
             <RequireAuth pageTitle="Project">
               <ProjectDetailPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/deadlines"
+          element={
+            <RequireAuth pageTitle="Deadlines">
+              <DeadlinesPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/payroll"
+          element={
+            <RequireAuth pageTitle="Payroll">
+              <PayrollPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/payroll/:id"
+          element={
+            <RequireAuth pageTitle="Payroll run">
+              <PayrollDetailPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/calendar"
+          element={
+            <RequireAuth pageTitle="Calendar">
+              <CalendarPage />
             </RequireAuth>
           }
         />

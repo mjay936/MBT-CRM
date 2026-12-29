@@ -3,6 +3,7 @@ import {
   Bell,
   Briefcase,
   Building2,
+  Calendar,
   ChevronDown,
   ChevronRight,
   HelpCircle,
@@ -33,6 +34,7 @@ const GROUP_ICONS: Record<string, ReactNode> = {
   building: <Building2 size={20} strokeWidth={1.75} aria-hidden="true" />,
   users: <Users size={20} strokeWidth={1.75} aria-hidden="true" />,
   inbox: <Inbox size={20} strokeWidth={1.75} aria-hidden="true" />,
+  calendar: <Calendar size={20} strokeWidth={1.75} aria-hidden="true" />,
 };
 
 interface SearchClientHit {
@@ -218,6 +220,7 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
     ...(user.role !== 'finance'
       ? [{ label: 'Document request', onSelect: () => navigate('/requests'), enabled: true }]
       : []),
+    { label: 'Appointment', onSelect: () => navigate('/calendar'), enabled: true },
     { label: 'Contact log', onSelect: () => navigate('/inbox/contact-log'), enabled: true },
     ...(isAdmin
       ? [{ label: 'Extra access grant', onSelect: () => navigate('/firm/settings/access'), enabled: true }]
@@ -250,7 +253,7 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
       <div className="demo-bar" role="region" aria-label="Demo environment notice">
         <div className="demo-bar-left">
           <span className="truncate">
-            <strong>Demo with fictional data</strong> — Phase 4 Documents &amp; Inbox (nothing is sent externally)
+            <strong>Demo with fictional data</strong> — Phase 5 Deadlines, Payroll &amp; Calendar (nothing is sent externally)
           </span>
         </div>
         <button

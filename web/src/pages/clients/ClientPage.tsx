@@ -37,6 +37,8 @@ import { useAuth } from '@/lib/auth';
 import { NoAccessPage } from '../ErrorPages';
 import { FilesPage } from '../documents/FilesPage';
 import { RequestsPage } from '../documents/RequestsPage';
+import { DeadlinesPage } from '../deadlines/DeadlinesPage';
+import { PayrollPage } from '../payroll/PayrollPage';
 import { ClientLoginsTab } from './ClientLoginsTab';
 
 function fmtUsd(cents: number | null): string {
@@ -53,7 +55,7 @@ export function ClientPage() {
 
   const [detail, setDetail] = useState<ClientDetail | null>(null);
   const [notFound, setNotFound] = useState(false);
-  const [tab, setTab] = useState<'overview' | 'work' | 'files' | 'items' | 'logins' | 'timeline' | 'related' | 'team'>('overview');
+  const [tab, setTab] = useState<'overview' | 'work' | 'deadlines' | 'payroll' | 'files' | 'items' | 'logins' | 'timeline' | 'related' | 'team'>('overview');
   const [clientProjects, setClientProjects] = useState<ProjectListItem[] | null>(null);
   const [timeline, setTimeline] = useState<PaginatedResponse<ActivityEntry> | null>(null);
   const [timelineSearch, setTimelineSearch] = useState('');
@@ -333,11 +335,13 @@ export function ClientPage() {
         </div>
       </div>
 
-      {/* Tabs (only working Phase 1–4 tabs shown per Section 18.2) */}
+      {/* Tabs (only working Phase 1–5 tabs shown per Section 18.2) */}
       <div className="tabs" role="tablist">
         {[
           { id: 'overview', label: 'Overview' },
           { id: 'work', label: 'Work' },
+          { id: 'deadlines', label: 'Deadlines' },
+          { id: 'payroll', label: 'Payroll' },
           { id: 'files', label: 'Files' },
           ...(session?.user.role !== 'finance' ? [{ id: 'items', label: 'Client items' }] : []),
           ...(session?.user.role !== 'finance' ? [{ id: 'logins', label: 'Logins' }] : []),
@@ -358,6 +362,8 @@ export function ClientPage() {
         ))}
       </div>
 
+      {tab === 'deadlines' && <DeadlinesPage clientIdFilter={detail.id} />}
+      {tab === 'payroll' && <PayrollPage clientIdFilter={detail.id} />}
       {tab === 'files' && <FilesPage clientIdFilter={detail.id} />}
       {tab === 'items' && session?.user.role !== 'finance' && <RequestsPage clientIdFilter={detail.id} />}
       {tab === 'logins' && session?.user.role !== 'finance' && <ClientLoginsTab clientId={detail.id} />}

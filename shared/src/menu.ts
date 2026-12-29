@@ -169,6 +169,8 @@ export const PHASE1_MENU: readonly MenuGroupDef[] = [
     icon: 'briefcase',
     items: [
       { id: 'projects', label: 'Projects', path: '/projects', phase: 3, roles: ALL_ROLES, availableInPhase1: true },
+      { id: 'deadlines', label: 'Deadlines', path: '/deadlines', phase: 5, roles: ALL_ROLES, availableInPhase1: true },
+      { id: 'payroll', label: 'Payroll', path: '/payroll', phase: 5, roles: ALL_ROLES, availableInPhase1: true, roleNote: { associate: 'Assigned only' } },
       { id: 'requests', label: 'Document Requests', path: '/requests', phase: 4, roles: NO_FINANCE, availableInPhase1: true },
       { id: 'review', label: 'Review', path: '/review', phase: 3, roles: NO_FINANCE, availableInPhase1: true },
       { id: 'templates', label: 'Templates', path: '/templates', phase: 3, roles: ALL_ROLES, availableInPhase1: true },
@@ -191,6 +193,14 @@ export const PHASE1_MENU: readonly MenuGroupDef[] = [
         badgeKey: 'unassigned',
       },
       { id: 'contact-log', label: 'Contact Log', path: '/inbox/contact-log', phase: 2, roles: ALL_ROLES, availableInPhase1: true },
+    ],
+  },
+  {
+    id: 'calendar',
+    label: 'Calendar',
+    icon: 'calendar',
+    items: [
+      { id: 'calendar', label: 'Calendar', path: '/calendar', phase: 5, roles: ALL_ROLES, availableInPhase1: true },
     ],
   },
   {
