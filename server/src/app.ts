@@ -112,7 +112,9 @@ export async function buildApp(opts?: { enableStatic?: boolean; logger?: boolean
 
   app.decorateRequest('auth', null);
 
-  // Strict CSP & security headers (Section 16.1)
+  // Strict CSP & security headers (Section 16.1).
+  // In production, frame-ancestors 'none', HSTS, COOP, CORP, and X-Frame-Options are all strictly enforced.
+  // In local demo/dev preview mode, allow embedded preview panes and plain HTTP assets while keeping script-src 'self'.
   await app.register(helmet, {
     contentSecurityPolicy: {
       directives: {
@@ -122,13 +124,18 @@ export async function buildApp(opts?: { enableStatic?: boolean; logger?: boolean
         fontSrc: ["'self'"],
         imgSrc: ["'self'", 'data:'],
         connectSrc: ["'self'"],
-        frameAncestors: ["'none'"],
+        frameAncestors: config.isProd ? ["'none'"] : ["'self'", 'http:', 'https:'],
         objectSrc: ["'none'"],
         baseUri: ["'self'"],
         formAction: ["'self'"],
+        upgradeInsecureRequests: config.isProd ? [] : null,
       },
     },
     crossOriginEmbedderPolicy: false,
+    crossOriginOpenerPolicy: config.isProd ? { policy: 'same-origin' } : false,
+    crossOriginResourcePolicy: config.isProd ? { policy: 'same-origin' } : false,
+    xFrameOptions: config.isProd ? { action: 'deny' } : false,
+    hsts: config.isProd,
   });
 
   await app.register(cookie);

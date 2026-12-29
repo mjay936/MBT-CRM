@@ -33,12 +33,26 @@ function RequireAuth({ pageTitle, adminOnly = false, children }: { pageTitle: st
   return <AppShell pageTitle={pageTitle}>{children}</AppShell>;
 }
 
+function HomeGate() {
+  const { session, loading } = useAuth();
+  if (loading) {
+    return (
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: 'var(--text-2)' }}>
+        <Loader2 size={18} strokeWidth={1.75} className="spin" aria-hidden="true" />
+        Loading…
+      </div>
+    );
+  }
+  if (!session) return <SignInPage />;
+  return <Navigate to="/my-work" replace />;
+}
+
 export default function App() {
   return (
     <ErrorBoundary>
       <Routes>
         <Route path="/sign-in" element={<SignInPage />} />
-        <Route path="/" element={<Navigate to="/my-work" replace />} />
+        <Route path="/" element={<HomeGate />} />
         <Route
           path="/my-work"
           element={
