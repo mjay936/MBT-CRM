@@ -279,7 +279,7 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
       <div className="demo-bar" role="region" aria-label="Demo environment notice">
         <div className="demo-bar-left">
           <span className="truncate">
-            <strong>Demo with fictional data</strong> — Phase 7 Reports &amp; Firm (nothing is sent externally)
+            <strong>Demo with fictional data</strong> — Phase 8 Hardening &amp; Walkthrough (nothing is sent externally)
           </span>
         </div>
         <button
