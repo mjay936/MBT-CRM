@@ -56,6 +56,7 @@ import { registerReportRoutes } from './modules/reports/reports.routes.js';
 import { registerFirmRoutes } from './modules/firm/firm.routes.js';
 import { registerWorkRoutes } from './modules/work/work.routes.js';
 import { registerTaxRuleRoutes } from './modules/tax-rules/tax-rules.routes.js';
+import { registerPayrollTaxRoutes } from './modules/payroll/payroll-tax.routes.js';
 import {
   PHASE1_JOBS,
   formatConflictMessage,
@@ -1035,6 +1036,7 @@ export async function buildApp(opts?: { enableStatic?: boolean; logger?: boolean
   await registerReportRoutes(app);
   await registerFirmRoutes(app);
   await registerTaxRuleRoutes(app);
+  await registerPayrollTaxRoutes(app);
 
   // Optional static serving for built frontend
   const webDist = path.resolve(__dirname, '../../web/dist');

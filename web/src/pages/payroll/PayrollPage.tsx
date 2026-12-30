@@ -16,6 +16,7 @@ import { Modal, useToast } from '@/components/ui/Overlays';
 import { AlertBanner, Button, EmptyState, StatusBadge, TableSkeleton } from '@/components/ui/Primitives';
 import { ApiClientError, apiFetch } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { PayrollTaxesTab } from './PayrollTaxesTab';
 
 interface SimpleClient { id: string; displayName: string; }
 interface SimpleStaff { id: string; name: string; role: string; active: boolean; }
@@ -29,7 +30,7 @@ export function PayrollPage({ clientIdFilter }: { clientIdFilter?: string }) {
 
   const canCreate = ['administrator', 'partner', 'lead', 'finance'].includes(session?.user.role ?? '');
 
-  const [tab, setTab] = useState<'runs' | 'schedules'>('runs');
+  const [tab, setTab] = useState<'runs' | 'schedules' | 'tax_filings' | 'tax_calc'>('runs');
   const [runs, setRuns] = useState<PayrollRunSummaryDTO[] | null>(null);
   const [schedules, setSchedules] = useState<PayrollScheduleDTO[]>([]);
   const [statusFilter, setStatusFilter] = useState('');
@@ -168,9 +169,19 @@ export function PayrollPage({ clientIdFilter }: { clientIdFilter?: string }) {
         <button type="button" role="tab" aria-selected={tab === 'schedules'} className={`tab-btn${tab === 'schedules' ? ' active' : ''}`} onClick={() => setTab('schedules')}>
           Pay schedules
         </button>
+        <button type="button" role="tab" aria-selected={tab === 'tax_filings'} className={`tab-btn${tab === 'tax_filings' ? ' active' : ''}`} onClick={() => setTab('tax_filings')}>
+          Monthly &amp; Quarterly Taxes
+        </button>
+        <button type="button" role="tab" aria-selected={tab === 'tax_calc'} className={`tab-btn${tab === 'tax_calc' ? ' active' : ''}`} onClick={() => setTab('tax_calc')}>
+          Tax calculator
+        </button>
       </div>
 
-      {tab === 'runs' ? (
+      {tab === 'tax_filings' ? (
+        <PayrollTaxesTab mode="filings" clientIdFilter={clientIdFilter} />
+      ) : tab === 'tax_calc' ? (
+        <PayrollTaxesTab mode="calculator" clientIdFilter={clientIdFilter} />
+      ) : tab === 'runs' ? (
         <div className="stack-16">
           <div className="row-8" style={{ flexWrap: 'wrap' }}>
             <select className="select" style={{ width: 180 }} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
