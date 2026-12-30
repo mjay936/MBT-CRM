@@ -52,6 +52,8 @@ import { registerDeadlineRoutes } from './modules/deadlines/deadlines.routes.js'
 import { registerPayrollRoutes } from './modules/payroll/payroll.routes.js';
 import { registerCalendarRoutes } from './modules/calendar/calendar.routes.js';
 import { registerBillingRoutes } from './modules/billing/billing.routes.js';
+import { registerReportRoutes } from './modules/reports/reports.routes.js';
+import { registerFirmRoutes } from './modules/firm/firm.routes.js';
 import { registerWorkRoutes } from './modules/work/work.routes.js';
 import {
   PHASE1_JOBS,
@@ -1029,6 +1031,8 @@ export async function buildApp(opts?: { enableStatic?: boolean; logger?: boolean
   await registerPayrollRoutes(app);
   await registerCalendarRoutes(app);
   await registerBillingRoutes(app);
+  await registerReportRoutes(app);
+  await registerFirmRoutes(app);
 
   // Optional static serving for built frontend
   const webDist = path.resolve(__dirname, '../../web/dist');

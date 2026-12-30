@@ -226,15 +226,32 @@ export const PHASE1_MENU: readonly MenuGroupDef[] = [
     ],
   },
   {
+    id: 'reports',
+    label: 'Reports',
+    icon: 'bar-chart',
+    items: [
+      { id: 'work-performance', label: 'Work Performance', path: '/reports/work', phase: 7, roles: ALL_ROLES, availableInPhase1: true },
+      { id: 'team-workload', label: 'Team Workload', path: '/reports/workload', phase: 7, roles: NO_ASSOCIATE, availableInPhase1: true },
+      { id: 'waiting-on-clients', label: 'Waiting on Clients', path: '/reports/waiting', phase: 7, roles: NO_FINANCE, availableInPhase1: true },
+      { id: 'revenue', label: 'Revenue', path: '/reports/revenue', phase: 7, roles: BILLING_ONLY, availableInPhase1: true },
+      { id: 'receivables', label: 'Accounts Receivable', path: '/reports/receivables', phase: 7, roles: BILLING_ONLY, availableInPhase1: true },
+      { id: 'profitability', label: 'Profitability', path: '/reports/profitability', phase: 7, roles: BILLING_ONLY, availableInPhase1: true },
+    ],
+  },
+  {
     id: 'firm',
     label: 'Firm',
     icon: 'building',
     items: [
+      { id: 'team', label: 'Team', path: '/firm/team', phase: 7, roles: ALL_ROLES, availableInPhase1: true },
       { id: 'settings-firm', label: 'Firm profile', path: '/firm/settings/firm', phase: 1, roles: ['administrator'], availableInPhase1: true },
       { id: 'settings-roles', label: 'Roles and permissions', path: '/firm/settings/roles', phase: 1, roles: ['administrator'], availableInPhase1: true },
       { id: 'settings-access', label: 'Extra access', path: '/firm/settings/access', phase: 1, roles: ['administrator'], availableInPhase1: true },
       { id: 'settings-fields', label: 'Client fields & tags', path: '/firm/settings/fields', phase: 2, roles: ['administrator'], availableInPhase1: true },
+      { id: 'settings-connections', label: 'Connections', path: '/firm/settings/connections', phase: 7, roles: ['administrator'], availableInPhase1: true },
       { id: 'settings-audit', label: 'Audit log', path: '/firm/settings/audit', phase: 1, roles: ['administrator'], availableInPhase1: true },
+      { id: 'settings-notifications', label: 'My notifications', path: '/firm/settings/notifications', phase: 7, roles: ALL_ROLES, availableInPhase1: true },
+      { id: 'deleted', label: 'Deleted Items', path: '/firm/deleted', phase: 7, roles: ['administrator'], availableInPhase1: true },
     ],
   },
 ] as const;

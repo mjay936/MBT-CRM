@@ -42,6 +42,15 @@ import { InvoiceDetailPage } from './pages/billing/InvoiceDetailPage';
 import { RecurringBillingPage } from './pages/billing/RecurringBillingPage';
 import { PaymentsPage } from './pages/billing/PaymentsPage';
 import { CreditsPage } from './pages/billing/CreditsPage';
+import { WorkPerformancePage } from './pages/reports/WorkPerformancePage';
+import { TeamWorkloadPage } from './pages/reports/TeamWorkloadPage';
+import { WaitingOnClientsPage } from './pages/reports/WaitingOnClientsPage';
+import { RevenuePage } from './pages/reports/RevenuePage';
+import { ReceivablesPage } from './pages/reports/ReceivablesPage';
+import { ProfitabilityPage } from './pages/reports/ProfitabilityPage';
+import { TeamPage } from './pages/firm/TeamPage';
+import { DeletedItemsPage } from './pages/firm/DeletedItemsPage';
+import { ConnectionsSettingsPage, NotificationsSettingsPage } from './pages/settings/MoreSettingsPage';
 
 function RequireAuth({
   pageTitle,
@@ -383,6 +392,86 @@ export default function App() {
           element={
             <RequireAuth pageTitle="Settings" adminOnly>
               <FieldsTagsPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/reports/work"
+          element={
+            <RequireAuth pageTitle="Work Performance">
+              <WorkPerformancePage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/reports/workload"
+          element={
+            <RequireAuth pageTitle="Team Workload" allowedRoles={['administrator', 'partner', 'lead', 'finance']}>
+              <TeamWorkloadPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/reports/waiting"
+          element={
+            <RequireAuth pageTitle="Waiting on Clients" allowedRoles={['administrator', 'partner', 'lead', 'associate']}>
+              <WaitingOnClientsPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/reports/revenue"
+          element={
+            <RequireAuth pageTitle="Revenue" allowedRoles={['administrator', 'partner', 'finance']}>
+              <RevenuePage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/reports/receivables"
+          element={
+            <RequireAuth pageTitle="Accounts Receivable" allowedRoles={['administrator', 'partner', 'finance']}>
+              <ReceivablesPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/reports/profitability"
+          element={
+            <RequireAuth pageTitle="Profitability" allowedRoles={['administrator', 'partner', 'finance']}>
+              <ProfitabilityPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/firm/team"
+          element={
+            <RequireAuth pageTitle="Team">
+              <TeamPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/firm/deleted"
+          element={
+            <RequireAuth pageTitle="Deleted Items" adminOnly>
+              <DeletedItemsPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/firm/settings/notifications"
+          element={
+            <RequireAuth pageTitle="My notifications">
+              <NotificationsSettingsPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/firm/settings/connections"
+          element={
+            <RequireAuth pageTitle="Settings" adminOnly>
+              <ConnectionsSettingsPage />
             </RequireAuth>
           }
         />

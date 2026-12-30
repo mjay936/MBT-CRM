@@ -7,3 +7,4 @@ export * from './work.js';
 export * from './documents.js';
 export * from './phase5.js';
 export * from './billing.js';
+export * from './phase7.js';

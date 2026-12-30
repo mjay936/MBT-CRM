@@ -1,5 +1,6 @@
 import { ROLE_LABELS, formatBadgeCount, formatDateTime, formatGrantLabel, type MenuGroupDef, type NotificationItem } from '@muse/shared';
 import {
+  BarChart3,
   Bell,
   Briefcase,
   Building2,
@@ -37,6 +38,7 @@ const GROUP_ICONS: Record<string, ReactNode> = {
   inbox: <Inbox size={20} strokeWidth={1.75} aria-hidden="true" />,
   calendar: <Calendar size={20} strokeWidth={1.75} aria-hidden="true" />,
   receipt: <Receipt size={20} strokeWidth={1.75} aria-hidden="true" />,
+  'bar-chart': <BarChart3 size={20} strokeWidth={1.75} aria-hidden="true" />,
 };
 
 interface SearchClientHit {
@@ -277,7 +279,7 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
       <div className="demo-bar" role="region" aria-label="Demo environment notice">
         <div className="demo-bar-left">
           <span className="truncate">
-            <strong>Demo with fictional data</strong> — Phase 6 Proposals &amp; Billing (nothing is sent externally)
+            <strong>Demo with fictional data</strong> — Phase 7 Reports &amp; Firm (nothing is sent externally)
           </span>
         </div>
         <button
