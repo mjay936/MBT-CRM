@@ -51,6 +51,7 @@ import { ProfitabilityPage } from './pages/reports/ProfitabilityPage';
 import { TeamPage } from './pages/firm/TeamPage';
 import { DeletedItemsPage } from './pages/firm/DeletedItemsPage';
 import { ConnectionsSettingsPage, NotificationsSettingsPage } from './pages/settings/MoreSettingsPage';
+import { TaxRulesPage } from './pages/settings/TaxRulesPage';
 
 function RequireAuth({
   pageTitle,
@@ -480,6 +481,14 @@ export default function App() {
           element={
             <RequireAuth pageTitle="Settings" adminOnly>
               <AuditLogPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/firm/settings/tax-rules"
+          element={
+            <RequireAuth pageTitle="Tax Rules & Brackets" allowedRoles={['administrator', 'partner']}>
+              <TaxRulesPage />
             </RequireAuth>
           }
         />

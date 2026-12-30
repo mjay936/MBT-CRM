@@ -6,6 +6,7 @@ const SECTIONS = [
   { path: '/firm/settings/roles', label: 'Roles and permissions' },
   { path: '/firm/settings/access', label: 'Extra access' },
   { path: '/firm/settings/fields', label: 'Client fields & tags' },
+  { path: '/firm/settings/tax-rules', label: 'Tax rules & brackets' },
   { path: '/firm/settings/audit', label: 'Audit log & jobs' },
 ] as const;
 

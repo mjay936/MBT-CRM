@@ -17,6 +17,7 @@ import {
   PanelLeftOpen,
   Plus,
   Receipt,
+  Rows3,
   Search,
   Sun,
   UserRound,
@@ -94,6 +95,7 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
   const [helpOpen, setHelpOpen] = useState(false);
   const [badges, setBadges] = useState<BadgeCounts>({ today: 0, approvals: 0, messages: 0, unassigned: 0, notifications: 0 });
   const [notifications, setNotifications] = useState<NotificationItem[] | null>(null);
+  const [notifFilter, setNotifFilter] = useState<'all' | 'unread'>('all');
 
   const menu: MenuGroupDef[] = session?.phase1Menu ?? [];
   const collapsed = session?.preferences.sidebarCollapsed ?? false;
@@ -193,6 +195,12 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
     void updatePreferences({ appearance: isDark ? 'light' : 'dark' });
   };
 
+  const toggleDensity = () => {
+    void updatePreferences({
+      tableDensity: preferences.tableDensity === 'compact' ? 'comfortable' : 'compact',
+    });
+  };
+
   const handleSwitchPerson = async () => {
     await signOut();
     navigate('/sign-in');
@@ -279,7 +287,7 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
       <div className="demo-bar" role="region" aria-label="Demo environment notice">
         <div className="demo-bar-left">
           <span className="truncate">
-            <strong>Demo with fictional data</strong> — Phase 8 Hardening &amp; Walkthrough (nothing is sent externally)
+            <strong>Demo with fictional data</strong> — Phase 9 Tax Rules &amp; Daily UX (nothing is sent externally)
           </span>
         </div>
         <button
@@ -539,6 +547,17 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
                 <span className="kbd">⌘K</span>
               </button>
 
+              <Tooltip text={`Table density: ${preferences.tableDensity === 'compact' ? 'Compact (36px)' : 'Comfortable (44px)'}`}>
+                <button
+                  type="button"
+                  className="icon-btn"
+                  aria-label={`Switch table density to ${preferences.tableDensity === 'compact' ? 'comfortable' : 'compact'}`}
+                  onClick={toggleDensity}
+                >
+                  <Rows3 size={18} strokeWidth={1.75} />
+                </button>
+              </Tooltip>
+
               <Tooltip text={`Switch to ${isDark ? 'light' : 'dark'} mode`}>
                 <button
                   type="button"
@@ -593,7 +612,25 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
                 {bellOpen && (
                   <div className="popover-menu" style={{ width: 380, maxWidth: 'calc(100vw - 24px)', padding: 12 }}>
                     <div className="row-between" style={{ marginBottom: 8 }}>
-                      <p className="t-label">Notifications</p>
+                      <div className="row-8">
+                        <p className="t-label">Notifications</p>
+                        <button
+                          type="button"
+                          className="sort-btn t-help"
+                          style={{ fontWeight: notifFilter === 'all' ? 600 : 400, color: notifFilter === 'all' ? 'var(--brand)' : 'var(--text-2)' }}
+                          onClick={() => setNotifFilter('all')}
+                        >
+                          All
+                        </button>
+                        <button
+                          type="button"
+                          className="sort-btn t-help"
+                          style={{ fontWeight: notifFilter === 'unread' ? 600 : 400, color: notifFilter === 'unread' ? 'var(--brand)' : 'var(--text-2)' }}
+                          onClick={() => setNotifFilter('unread')}
+                        >
+                          Unread
+                        </button>
+                      </div>
                       {badges.notifications > 0 && (
                         <button
                           type="button"
@@ -607,11 +644,11 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
                     </div>
                     {notifications === null ? (
                       <p className="t-help">Loading…</p>
-                    ) : notifications.length === 0 ? (
-                      <p className="t-help">No notifications right now.</p>
+                    ) : (notifFilter === 'unread' ? notifications.filter((n) => !n.readAt) : notifications).length === 0 ? (
+                      <p className="t-help">{notifFilter === 'unread' ? 'No unread notifications.' : 'No notifications right now.'}</p>
                     ) : (
                       <div className="stack-4" style={{ maxHeight: 340, overflowY: 'auto' }}>
-                        {notifications.map((n) => (
+                        {(notifFilter === 'unread' ? notifications.filter((n) => !n.readAt) : notifications).map((n) => (
                           <button
                             key={n.id}
                             type="button"
@@ -683,9 +720,24 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
             autoFocus
             type="text"
             className="input"
-            placeholder="Search clients, Client IDs, or pages…"
+            placeholder="Search clients, projects, pages, or quick actions…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                if (clientHits[0]) {
+                  setSearchOpen(false);
+                  navigate(`/clients/${clientHits[0].id}`);
+                } else if (projHits[0]) {
+                  setSearchOpen(false);
+                  navigate(`/projects/${projHits[0].id}`);
+                } else if (matchingPages[0]) {
+                  setSearchOpen(false);
+                  navigate(matchingPages[0].path);
+                }
+              }
+            }}
             aria-label="Global search query"
           />
           {clientHits.length > 0 && (
@@ -762,6 +814,36 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
                   <span className="t-help">{inv.status}</span>
                 </button>
               ))}
+            </div>
+          )}
+          {newItems.filter(
+            (item) =>
+              item.enabled &&
+              (!searchQuery.trim() || item.label.toLowerCase().includes(searchQuery.trim().toLowerCase()))
+          ).length > 0 && (
+            <div className="stack-4">
+              <span className="t-help">Quick actions</span>
+              {newItems
+                .filter(
+                  (item) =>
+                    item.enabled &&
+                    (!searchQuery.trim() || item.label.toLowerCase().includes(searchQuery.trim().toLowerCase()))
+                )
+                .slice(0, 4)
+                .map((item) => (
+                  <button
+                    key={item.label}
+                    type="button"
+                    className="menu-item"
+                    onClick={() => {
+                      setSearchOpen(false);
+                      item.onSelect();
+                    }}
+                  >
+                    <span style={{ flex: 1 }}>+ New {item.label}</span>
+                    <span className="t-help">Action</span>
+                  </button>
+                ))}
             </div>
           )}
           <div className="stack-4">

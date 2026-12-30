@@ -32,7 +32,11 @@ export function TodayPage() {
   const toggleTask = async (task: TaskItem) => {
     try {
       await apiFetch(`/api/tasks/${task.id}/toggle`, { method: 'POST' });
-      toast.showSuccess(`Marked "${task.title}" done.`);
+      toast.showSuccess(`Marked "${task.title}" done.`, () => {
+        void apiFetch(`/api/tasks/${task.id}/toggle`, { method: 'POST' })
+          .then(() => void load())
+          .catch(() => toast.showError('Could not undo task update.'));
+      });
       void load();
     } catch (err) {
       toast.showError(err instanceof ApiClientError ? err.message : 'Could not update task.');

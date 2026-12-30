@@ -228,9 +228,45 @@ export function ProjectsPage() {
                     </span>
                   </td>
                   <td className="t-muted">{p.clientName ?? 'Internal'}</td>
-                  <td>
+                  <td onClick={(e) => e.stopPropagation()}>
                     <div className="row-8" style={{ flexWrap: 'nowrap' }}>
-                      <StatusBadge tone={PROJECT_STATUS_TONES[p.status]} label={PROJECT_STATUS_LABELS[p.status]} />
+                      {canCreate && !['completed', 'cancelled', 'on_hold'].includes(p.status) ? (
+                        <select
+                          aria-label={`Change status for ${p.name}`}
+                          className="input"
+                          value={p.status}
+                          style={{ height: 28, padding: '0 8px', fontSize: 12, width: 'auto', minWidth: 124 }}
+                          onChange={(e) => {
+                            const nextStatus = e.target.value as ProjectListItem['status'];
+                            const prevStatus = p.status;
+                            if (nextStatus === prevStatus) return;
+                            void apiFetch(`/api/projects/${p.id}/status`, {
+                              method: 'POST',
+                              body: JSON.stringify({ status: nextStatus, reason: 'Inline status update' }),
+                            })
+                              .then(() => {
+                                toast.showSuccess(`Saved status: ${PROJECT_STATUS_LABELS[nextStatus]}`, () => {
+                                  void apiFetch(`/api/projects/${p.id}/status`, {
+                                    method: 'POST',
+                                    body: JSON.stringify({ status: prevStatus, reason: 'Undo inline status update' }),
+                                  }).then(() => void load());
+                                });
+                                void load();
+                              })
+                              .catch((err) => {
+                                toast.showError(err instanceof ApiClientError ? err.message : 'Could not change status.');
+                              });
+                          }}
+                        >
+                          {(['not_started', 'in_progress', 'waiting_on_client', 'in_review'] as const).map((st) => (
+                            <option key={st} value={st}>
+                              {PROJECT_STATUS_LABELS[st]}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <StatusBadge tone={PROJECT_STATUS_TONES[p.status]} label={PROJECT_STATUS_LABELS[p.status]} />
+                      )}
                       {p.isOverdue && <StatusBadge tone="red" label="Overdue" />}
                     </div>
                   </td>
