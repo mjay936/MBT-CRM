@@ -51,6 +51,7 @@ import { registerDocumentRoutes } from './modules/documents/documents.routes.js'
 import { registerDeadlineRoutes } from './modules/deadlines/deadlines.routes.js';
 import { registerPayrollRoutes } from './modules/payroll/payroll.routes.js';
 import { registerCalendarRoutes } from './modules/calendar/calendar.routes.js';
+import { registerBillingRoutes } from './modules/billing/billing.routes.js';
 import { registerWorkRoutes } from './modules/work/work.routes.js';
 import {
   PHASE1_JOBS,
@@ -203,6 +204,9 @@ export async function buildApp(opts?: { enableStatic?: boolean; logger?: boolean
         code: 'validation_error',
         message: 'The submitted identifier is not valid.',
       });
+    }
+    if (!config.isProd) {
+      console.error('[UNHANDLED API ERROR]', err);
     }
     const fallback = internalError();
     return reply.status(fallback.statusCode).send(fallback.body);
@@ -994,7 +998,7 @@ export async function buildApp(opts?: { enableStatic?: boolean; logger?: boolean
 
   app.post('/api/jobs/:job/run', async (request) => {
     const ctx = requireAdmin(request.auth);
-    const params = z.object({ job: z.enum(['repeating_work', 'document_reminders', 'appointment_reminders', 'access_expiry', 'cleanup']) }).parse(request.params);
+    const params = z.object({ job: z.enum(['repeating_work', 'document_reminders', 'appointment_reminders', 'recurring_billing', 'access_expiry', 'cleanup']) }).parse(request.params);
     const body = z.object({ forceRerun: z.boolean().optional() }).parse(request.body ?? {});
     const res = await runJobOnceForDay(params.job as Phase1JobName, {
       forceRerun: body.forceRerun ?? true,
@@ -1011,7 +1015,7 @@ export async function buildApp(opts?: { enableStatic?: boolean; logger?: boolean
         { key: 'email', name: 'Email', state: 'Simulated', detail: 'Records outbound emails without sending.' },
         { key: 'sms', name: 'SMS', state: 'Simulated', detail: 'Records outbound texts without sending.' },
         { key: 'signing', name: 'Agreement signing', state: 'Simulated', detail: 'Single-use demo links, not legally binding.' },
-        { key: 'payments', name: 'Payments', state: 'Not connected', detail: 'Online payments stay off; offline recording arrives in Phase 6.' },
+        { key: 'payments', name: 'Payments', state: 'Simulated', detail: 'Offline payment recording (check, cash, wire); online payments stay off.' },
         { key: 'quickbooks', name: 'QuickBooks', state: 'Not connected', detail: 'File export only after provider approval.' },
         { key: 'storage', name: 'Cloud file storage', state: 'Simulated', detail: 'Demo local storage; no virus scanning yet.' },
       ],
@@ -1024,6 +1028,7 @@ export async function buildApp(opts?: { enableStatic?: boolean; logger?: boolean
   await registerDeadlineRoutes(app);
   await registerPayrollRoutes(app);
   await registerCalendarRoutes(app);
+  await registerBillingRoutes(app);
 
   // Optional static serving for built frontend
   const webDist = path.resolve(__dirname, '../../web/dist');

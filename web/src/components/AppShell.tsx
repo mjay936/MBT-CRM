@@ -15,6 +15,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Plus,
+  Receipt,
   Search,
   Sun,
   UserRound,
@@ -35,6 +36,7 @@ const GROUP_ICONS: Record<string, ReactNode> = {
   users: <Users size={20} strokeWidth={1.75} aria-hidden="true" />,
   inbox: <Inbox size={20} strokeWidth={1.75} aria-hidden="true" />,
   calendar: <Calendar size={20} strokeWidth={1.75} aria-hidden="true" />,
+  receipt: <Receipt size={20} strokeWidth={1.75} aria-hidden="true" />,
 };
 
 interface SearchClientHit {
@@ -66,6 +68,13 @@ interface SearchProjHit {
   clientName: string;
 }
 
+interface SearchInvHit {
+  id: string;
+  invoiceNumber: string;
+  clientName: string;
+  status: string;
+}
+
 export function AppShell({ pageTitle, children }: { pageTitle: string; children: ReactNode }) {
   const { session, signOut, updatePreferences } = useAuth();
   const location = useLocation();
@@ -78,6 +87,7 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
   const [clientHits, setClientHits] = useState<SearchClientHit[]>([]);
   const [docHits, setDocHits] = useState<SearchDocHit[]>([]);
   const [projHits, setProjHits] = useState<SearchProjHit[]>([]);
+  const [invHits, setInvHits] = useState<SearchInvHit[]>([]);
   const [bellOpen, setBellOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [badges, setBadges] = useState<BadgeCounts>({ today: 0, approvals: 0, messages: 0, unassigned: 0, notifications: 0 });
@@ -138,21 +148,27 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
       setClientHits([]);
       setDocHits([]);
       setProjHits([]);
+      setInvHits([]);
       return;
     }
     const timer = window.setTimeout(() => {
-      void apiFetch<{ clients: SearchClientHit[]; documents?: SearchDocHit[]; projects?: SearchProjHit[] }>(
-        `/api/search?q=${encodeURIComponent(searchQuery.trim())}`
-      )
+      void apiFetch<{
+        clients: SearchClientHit[];
+        documents?: SearchDocHit[];
+        projects?: SearchProjHit[];
+        invoices?: SearchInvHit[];
+      }>(`/api/search?q=${encodeURIComponent(searchQuery.trim())}`)
         .then((res) => {
           setClientHits(res.clients ?? []);
           setDocHits(res.documents ?? []);
           setProjHits(res.projects ?? []);
+          setInvHits(res.invoices ?? []);
         })
         .catch(() => {
           setClientHits([]);
           setDocHits([]);
           setProjHits([]);
+          setInvHits([]);
         });
     }, 180);
     return () => window.clearTimeout(timer);
@@ -162,6 +178,7 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
 
   const { user, firm, activeGrants, preferences } = session;
   const isAdmin = user.role === 'administrator';
+  const isBilling = ['administrator', 'partner', 'finance'].includes(user.role);
   const canCreateClient = ['administrator', 'partner', 'lead'].includes(user.role);
   const canCreateProject = ['administrator', 'partner', 'lead', 'finance'].includes(user.role);
   const isDark = document.documentElement.classList.contains('dark');
@@ -222,6 +239,13 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
       : []),
     { label: 'Appointment', onSelect: () => navigate('/calendar'), enabled: true },
     { label: 'Contact log', onSelect: () => navigate('/inbox/contact-log'), enabled: true },
+    ...(isBilling
+      ? [
+          { label: 'Proposal', onSelect: () => navigate('/billing/proposals'), enabled: true },
+          { label: 'Invoice', onSelect: () => navigate('/billing/invoices'), enabled: true },
+          { label: 'Payment', onSelect: () => navigate('/billing/payments'), enabled: true },
+        ]
+      : []),
     ...(isAdmin
       ? [{ label: 'Extra access grant', onSelect: () => navigate('/firm/settings/access'), enabled: true }]
       : []),
@@ -253,7 +277,7 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
       <div className="demo-bar" role="region" aria-label="Demo environment notice">
         <div className="demo-bar-left">
           <span className="truncate">
-            <strong>Demo with fictional data</strong> — Phase 5 Deadlines, Payroll &amp; Calendar (nothing is sent externally)
+            <strong>Demo with fictional data</strong> — Phase 6 Proposals &amp; Billing (nothing is sent externally)
           </span>
         </div>
         <button
@@ -715,6 +739,25 @@ export function AppShell({ pageTitle, children }: { pageTitle: string; children:
                 >
                   <span style={{ flex: 1 }}>{d.displayName}</span>
                   <span className="t-help">{d.folderLabel}</span>
+                </button>
+              ))}
+            </div>
+          )}
+          {invHits.length > 0 && (
+            <div className="stack-4">
+              <span className="t-help">Invoices</span>
+              {invHits.map((inv) => (
+                <button
+                  key={inv.id}
+                  type="button"
+                  className="menu-item"
+                  onClick={() => {
+                    setSearchOpen(false);
+                    navigate(`/billing/invoices/${inv.id}`);
+                  }}
+                >
+                  <span style={{ flex: 1 }}>{inv.invoiceNumber} — {inv.clientName}</span>
+                  <span className="t-help">{inv.status}</span>
                 </button>
               ))}
             </div>

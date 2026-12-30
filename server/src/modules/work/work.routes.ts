@@ -409,7 +409,9 @@ export async function registerWorkRoutes(app: FastifyInstance): Promise<void> {
         ? `AND a.kind IN ('transfer_request')`
         : ctx.user.role === 'administrator'
           ? ''
-          : `AND a.kind IN ('client_activation', 'transfer_request', 'template_suggestion')`;
+          : ctx.user.role === 'finance'
+            ? `AND a.kind IN ('proposal_discount', 'invoice_discount', 'invoice_void', 'payment_void', 'credit_memo', 'refund', 'extra_charge')`
+            : `AND a.kind IN ('client_activation', 'transfer_request', 'template_suggestion', 'proposal_discount', 'invoice_discount', 'invoice_void', 'payment_void', 'credit_memo', 'refund', 'extra_charge')`;
 
     const res = await pool.query<Record<string, unknown>>(
       `SELECT a.*, c.display_name AS client_name, rq.name AS requested_by_name, db.name AS decided_by_name
@@ -420,24 +422,32 @@ export async function registerWorkRoutes(app: FastifyInstance): Promise<void> {
        WHERE 1=1 ${kindFilter}
        ORDER BY a.status = 'pending' DESC, a.created_at ASC`
     );
-    const items: ApprovalItem[] = res.rows.map((r) => ({
-      id: String(r.id),
-      kind: r.kind as ApprovalItem['kind'],
-      recordType: String(r.record_type),
-      recordId: String(r.record_id),
-      clientId: r.client_id ? String(r.client_id) : null,
-      clientName: r.client_name ? String(r.client_name) : null,
-      requestedBy: String(r.requested_by),
-      requestedByName: String(r.requested_by_name),
-      reason: String(r.reason),
-      status: r.status as ApprovalItem['status'],
-      decidedBy: r.decided_by ? String(r.decided_by) : null,
-      decidedByName: r.decided_by_name ? String(r.decided_by_name) : null,
-      decisionReason: r.decision_reason ? String(r.decision_reason) : null,
-      decidedAt: r.decided_at ? new Date(String(r.decided_at)).toISOString() : null,
-      createdAt: new Date(String(r.created_at)).toISOString(),
-      meta: (r.meta as Record<string, unknown>) ?? {},
-    }));
+    const showAmounts = ['administrator', 'partner', 'finance'].includes(ctx.user.role);
+    const items: ApprovalItem[] = res.rows.map((r) => {
+      const rawMeta = { ...((r.meta as Record<string, unknown>) ?? {}) };
+      if (!showAmounts) {
+        delete rawMeta.amountCents;
+        delete rawMeta.discountPercentBp;
+      }
+      return {
+        id: String(r.id),
+        kind: r.kind as ApprovalItem['kind'],
+        recordType: String(r.record_type),
+        recordId: String(r.record_id),
+        clientId: r.client_id ? String(r.client_id) : null,
+        clientName: r.client_name ? String(r.client_name) : null,
+        requestedBy: String(r.requested_by),
+        requestedByName: String(r.requested_by_name),
+        reason: String(r.reason),
+        status: r.status as ApprovalItem['status'],
+        decidedBy: r.decided_by ? String(r.decided_by) : null,
+        decidedByName: r.decided_by_name ? String(r.decided_by_name) : null,
+        decisionReason: r.decision_reason ? String(r.decision_reason) : null,
+        decidedAt: r.decided_at ? new Date(String(r.decided_at)).toISOString() : null,
+        createdAt: new Date(String(r.created_at)).toISOString(),
+        meta: rawMeta,
+      };
+    });
     return { items };
   });
 
@@ -471,6 +481,18 @@ export async function registerWorkRoutes(app: FastifyInstance): Promise<void> {
       if (ap.kind === 'access_request' && ctx.user.role !== 'administrator') {
         throw forbiddenError('Only the Administrator decides access requests.');
       }
+      const billingKinds = new Set([
+        'proposal_discount',
+        'invoice_discount',
+        'invoice_void',
+        'payment_void',
+        'credit_memo',
+        'refund',
+        'extra_charge',
+      ]);
+      if (billingKinds.has(String(ap.kind)) && !['administrator', 'partner', 'finance'].includes(ctx.user.role)) {
+        throw forbiddenError('Only billing roles can decide billing approvals.');
+      }
 
       const nextStatus = input.decision === 'approve' ? 'approved' : 'rejected';
       await client.query(
@@ -480,12 +502,13 @@ export async function registerWorkRoutes(app: FastifyInstance): Promise<void> {
         [id, nextStatus, ctx.user.id, input.reason ?? null]
       );
 
-      // Apply approved side-effect immediately
+      // Apply approved/rejected side-effect immediately
       const meta = (ap.meta as Record<string, unknown>) ?? {};
+      const recId = String(ap.record_id);
       if (input.decision === 'approve' && ap.kind === 'transfer_request' && meta.targetStaffId) {
         await client.query(
           `UPDATE projects SET assignee_id = $2, updated_at = now(), updated_by = $3, version = version + 1 WHERE id = $1`,
-          [String(ap.record_id), String(meta.targetStaffId), ctx.user.id]
+          [recId, String(meta.targetStaffId), ctx.user.id]
         );
         await createNotification(client, {
           staffId: String(meta.targetStaffId),
@@ -493,8 +516,81 @@ export async function registerWorkRoutes(app: FastifyInstance): Promise<void> {
           kind: 'work_assigned',
           text: `${ctx.user.name} transferred a project to you.`,
           recordType: 'project',
-          recordId: String(ap.record_id),
+          recordId: recId,
         });
+      } else if (ap.kind === 'proposal_discount') {
+        await client.query(
+          `UPDATE proposals SET status = $2::text, updated_at = now(), updated_by = $3::uuid, version = version + 1 WHERE id = $1::uuid`,
+          [recId, input.decision === 'approve' ? 'ready_to_send' : 'draft', ctx.user.id]
+        );
+      } else if (ap.kind === 'invoice_discount') {
+        if (input.decision === 'approve') {
+          await client.query(
+            `UPDATE invoices SET status = 'draft', updated_at = now(), updated_by = $2::uuid, version = version + 1 WHERE id = $1::uuid`,
+            [recId, ctx.user.id]
+          );
+        } else {
+          // Rule 2.19: Rejected held discount keeps invoice in draft for staff review without unapproved discount
+          await client.query(
+            `UPDATE invoices
+             SET status = 'draft', discount_percent_bp = 0, discount_cents = 0, total_cents = subtotal_cents + tax_cents,
+                 updated_at = now(), updated_by = $2::uuid, version = version + 1
+             WHERE id = $1::uuid`,
+            [recId, ctx.user.id]
+          );
+        }
+      } else if (input.decision === 'approve' && ap.kind === 'invoice_void') {
+        await client.query(
+          `UPDATE invoices SET status = 'void', voided_at = now(), voided_by = $2::uuid, void_reason = $3::text, updated_at = now(), version = version + 1 WHERE id = $1::uuid`,
+          [recId, ctx.user.id, String(ap.reason)]
+        );
+        // Voiding returns billed work to Ready to Bill (Section 10.2)
+        await client.query(`DELETE FROM billed_work_locks WHERE invoice_id = $1::uuid`, [recId]);
+      } else if (input.decision === 'approve' && ap.kind === 'payment_void') {
+        await client.query(
+          `UPDATE payments SET voided_at = now(), voided_by = $2::uuid, void_reason = $3::text, updated_at = now(), version = version + 1 WHERE id = $1::uuid`,
+          [recId, ctx.user.id, String(ap.reason)]
+        );
+        const allocs = await client.query<{ invoice_id: string; amount_cents: number }>(
+          `SELECT invoice_id, amount_cents FROM payment_allocations WHERE payment_id = $1::uuid`,
+          [recId]
+        );
+        for (const al of allocs.rows) {
+          await client.query(
+            `UPDATE invoices
+             SET paid_cents = GREATEST(0, paid_cents - $2::int),
+                 status = CASE WHEN GREATEST(0, paid_cents - $2::int) + credit_cents = 0 THEN 'sent' ELSE 'partly_paid' END,
+                 updated_at = now(), version = version + 1
+             WHERE id = $1::uuid AND status <> 'void'`,
+            [al.invoice_id, Number(al.amount_cents)]
+          );
+        }
+      } else if (ap.kind === 'credit_memo' || ap.kind === 'refund') {
+        if (input.decision === 'approve') {
+          const cmRes = await client.query<{ invoice_id: string | null; amount_cents: number; kind: string }>(
+            `UPDATE credit_memos
+             SET status = 'applied', approved_by = $2::uuid, approved_at = now(), updated_at = now(), version = version + 1
+             WHERE id = $1::uuid
+             RETURNING invoice_id, amount_cents, kind`,
+            [recId, ctx.user.id]
+          );
+          const cm = cmRes.rows[0];
+          if (cm?.kind === 'credit_memo' && cm.invoice_id) {
+            await client.query(
+              `UPDATE invoices
+               SET credit_cents = credit_cents + $2::int,
+                   status = CASE WHEN paid_cents + credit_cents + $2::int >= total_cents THEN 'paid' ELSE 'partly_paid' END,
+                   updated_at = now(), version = version + 1
+               WHERE id = $1::uuid AND status <> 'void'`,
+              [cm.invoice_id, Number(cm.amount_cents)]
+            );
+          }
+        } else {
+          await client.query(
+            `UPDATE credit_memos SET status = 'rejected', updated_at = now(), version = version + 1 WHERE id = $1::uuid`,
+            [recId]
+          );
+        }
       }
 
       await createNotification(client, {

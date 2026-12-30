@@ -99,6 +99,26 @@ export async function registerClientRoutes(app: FastifyInstance): Promise<void> 
        LIMIT 5`,
       [`%${q}%`, ...scope.params]
     );
+    let invoices: Array<{ id: string; invoiceNumber: string; clientName: string; status: string }> = [];
+    if (['administrator', 'partner', 'finance'].includes(ctx.user.role)) {
+      const invScope = ctx.user.role === 'finance' ? { sql: 'c.activated_at IS NOT NULL', params: [] as unknown[] } : scope;
+      const invRes = await pool.query<Record<string, unknown>>(
+        `SELECT i.id, i.invoice_number, i.status, c.display_name AS client_name
+         FROM invoices i JOIN clients c ON c.id = i.client_id
+         WHERE c.deleted_at IS NULL AND ${invScope.sql}
+           AND (i.invoice_number ILIKE $1 OR c.display_name ILIKE $1)
+         ORDER BY i.issue_date DESC
+         LIMIT 5`,
+        [`%${q}%`, ...invScope.params]
+      );
+      invoices = invRes.rows.map((r) => ({
+        id: String(r.id),
+        invoiceNumber: String(r.invoice_number),
+        clientName: String(r.client_name),
+        status: String(r.status),
+      }));
+    }
+
     return {
       clients: res.rows.map((r) => ({
         id: String(r.id),
@@ -119,6 +139,7 @@ export async function registerClientRoutes(app: FastifyInstance): Promise<void> 
         name: String(p.name),
         clientName: p.client_name ? String(p.client_name) : 'Internal',
       })),
+      invoices,
     };
   });
 

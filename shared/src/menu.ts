@@ -177,6 +177,28 @@ export const PHASE1_MENU: readonly MenuGroupDef[] = [
     ],
   },
   {
+    id: 'billing',
+    label: 'Billing',
+    icon: 'receipt',
+    items: [
+      { id: 'invoices', label: 'Invoices', path: '/billing/invoices', phase: 6, roles: BILLING_ONLY, availableInPhase1: true },
+      { id: 'ready-to-bill', label: 'Ready to Bill', path: '/billing/ready', phase: 6, roles: BILLING_ONLY, availableInPhase1: true },
+      { id: 'recurring', label: 'Recurring Billing', path: '/billing/recurring', phase: 6, roles: BILLING_ONLY, availableInPhase1: true },
+      {
+        id: 'proposals',
+        label: 'Proposals',
+        path: '/billing/proposals',
+        phase: 6,
+        roles: BILLING_AND_LEAD,
+        availableInPhase1: true,
+        roleNote: { lead: 'Without amounts' },
+      },
+      { id: 'payments', label: 'Payments', path: '/billing/payments', phase: 6, roles: BILLING_ONLY, availableInPhase1: true },
+      { id: 'credits', label: 'Credits', path: '/billing/credits', phase: 6, roles: BILLING_ONLY, availableInPhase1: true },
+      { id: 'services', label: 'Services and Prices', path: '/billing/services', phase: 6, roles: BILLING_ONLY, availableInPhase1: true },
+    ],
+  },
+  {
     id: 'inbox',
     label: 'Inbox',
     icon: 'inbox',

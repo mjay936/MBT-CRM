@@ -39,6 +39,7 @@ import { FilesPage } from '../documents/FilesPage';
 import { RequestsPage } from '../documents/RequestsPage';
 import { DeadlinesPage } from '../deadlines/DeadlinesPage';
 import { PayrollPage } from '../payroll/PayrollPage';
+import { InvoicesPage } from '../billing/InvoicesPage';
 import { ClientLoginsTab } from './ClientLoginsTab';
 
 function fmtUsd(cents: number | null): string {
@@ -55,7 +56,7 @@ export function ClientPage() {
 
   const [detail, setDetail] = useState<ClientDetail | null>(null);
   const [notFound, setNotFound] = useState(false);
-  const [tab, setTab] = useState<'overview' | 'work' | 'deadlines' | 'payroll' | 'files' | 'items' | 'logins' | 'timeline' | 'related' | 'team'>('overview');
+  const [tab, setTab] = useState<'overview' | 'work' | 'deadlines' | 'payroll' | 'files' | 'items' | 'logins' | 'billing' | 'timeline' | 'related' | 'team'>('overview');
   const [clientProjects, setClientProjects] = useState<ProjectListItem[] | null>(null);
   const [timeline, setTimeline] = useState<PaginatedResponse<ActivityEntry> | null>(null);
   const [timelineSearch, setTimelineSearch] = useState('');
@@ -335,7 +336,7 @@ export function ClientPage() {
         </div>
       </div>
 
-      {/* Tabs (only working Phase 1–5 tabs shown per Section 18.2) */}
+      {/* Tabs (only working Phase 1–6 tabs shown per Section 18.2) */}
       <div className="tabs" role="tablist">
         {[
           { id: 'overview', label: 'Overview' },
@@ -345,6 +346,7 @@ export function ClientPage() {
           { id: 'files', label: 'Files' },
           ...(session?.user.role !== 'finance' ? [{ id: 'items', label: 'Client items' }] : []),
           ...(session?.user.role !== 'finance' ? [{ id: 'logins', label: 'Logins' }] : []),
+          ...(['administrator', 'partner', 'finance'].includes(session?.user.role ?? '') ? [{ id: 'billing', label: 'Billing' }] : []),
           { id: 'timeline', label: 'Timeline' },
           { id: 'related', label: 'Related' },
           { id: 'team', label: 'Team' },
@@ -367,6 +369,9 @@ export function ClientPage() {
       {tab === 'files' && <FilesPage clientIdFilter={detail.id} />}
       {tab === 'items' && session?.user.role !== 'finance' && <RequestsPage clientIdFilter={detail.id} />}
       {tab === 'logins' && session?.user.role !== 'finance' && <ClientLoginsTab clientId={detail.id} />}
+      {tab === 'billing' && ['administrator', 'partner', 'finance'].includes(session?.user.role ?? '') && (
+        <InvoicesPage clientIdFilter={detail.id} />
+      )}
 
       {tab === 'work' && (
         <div className="stack-16">

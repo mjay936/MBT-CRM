@@ -11,6 +11,7 @@ import { closePool, withTransaction } from './pool.js';
 import { seedDemoClients } from './seed-clients.js';
 import { seedPhase4DocumentsAndInbox } from './seed-documents.js';
 import { seedPhase5Data } from './seed-phase5.js';
+import { seedPhase6Data } from './seed-phase6.js';
 import { seedPhase3Work } from './seed-work.js';
 
 interface SeedPerson {
@@ -204,6 +205,9 @@ export async function seedDatabase(): Promise<void> {
 
     // 10. Phase 5 holidays, 51-jurisdiction deadline rules, payroll runs, appointments
     await seedPhase5Data(client);
+
+    // 11. Phase 6 services, proposals, invoices, payments, recurring schedules
+    await seedPhase6Data(client);
   });
 }
 

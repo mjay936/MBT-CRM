@@ -32,6 +32,16 @@ import { DeadlinesPage } from './pages/deadlines/DeadlinesPage';
 import { PayrollPage } from './pages/payroll/PayrollPage';
 import { PayrollDetailPage } from './pages/payroll/PayrollDetailPage';
 import { CalendarPage } from './pages/calendar/CalendarPage';
+import { ServicesPage } from './pages/billing/ServicesPage';
+import { ProposalsPage } from './pages/billing/ProposalsPage';
+import { ProposalDetailPage } from './pages/billing/ProposalDetailPage';
+import { SignAgreementPage } from './pages/billing/SignAgreementPage';
+import { ReadyToBillPage } from './pages/billing/ReadyToBillPage';
+import { InvoicesPage } from './pages/billing/InvoicesPage';
+import { InvoiceDetailPage } from './pages/billing/InvoiceDetailPage';
+import { RecurringBillingPage } from './pages/billing/RecurringBillingPage';
+import { PaymentsPage } from './pages/billing/PaymentsPage';
+import { CreditsPage } from './pages/billing/CreditsPage';
 
 function RequireAuth({
   pageTitle,
@@ -90,6 +100,7 @@ export default function App() {
     <ErrorBoundary>
       <Routes>
         <Route path="/sign-in" element={<SignInPage />} />
+        <Route path="/sign/:token" element={<SignAgreementPage />} />
         <Route path="/" element={<HomeGate />} />
         <Route
           path="/today"
@@ -216,6 +227,78 @@ export default function App() {
           element={
             <RequireAuth pageTitle="Calendar">
               <CalendarPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/billing/invoices"
+          element={
+            <RequireAuth pageTitle="Invoices" allowedRoles={['administrator', 'partner', 'finance']}>
+              <InvoicesPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/billing/invoices/:id"
+          element={
+            <RequireAuth pageTitle="Invoice" allowedRoles={['administrator', 'partner', 'finance']}>
+              <InvoiceDetailPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/billing/ready"
+          element={
+            <RequireAuth pageTitle="Ready to Bill" allowedRoles={['administrator', 'partner', 'finance']}>
+              <ReadyToBillPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/billing/recurring"
+          element={
+            <RequireAuth pageTitle="Recurring Billing" allowedRoles={['administrator', 'partner', 'finance']}>
+              <RecurringBillingPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/billing/proposals"
+          element={
+            <RequireAuth pageTitle="Proposals" allowedRoles={['administrator', 'partner', 'finance', 'lead']}>
+              <ProposalsPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/billing/proposals/:id"
+          element={
+            <RequireAuth pageTitle="Proposal" allowedRoles={['administrator', 'partner', 'finance', 'lead']}>
+              <ProposalDetailPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/billing/payments"
+          element={
+            <RequireAuth pageTitle="Payments" allowedRoles={['administrator', 'partner', 'finance']}>
+              <PaymentsPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/billing/credits"
+          element={
+            <RequireAuth pageTitle="Credits" allowedRoles={['administrator', 'partner', 'finance']}>
+              <CreditsPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/billing/services"
+          element={
+            <RequireAuth pageTitle="Services and Prices" allowedRoles={['administrator', 'partner', 'finance']}>
+              <ServicesPage />
             </RequireAuth>
           }
         />
