@@ -1,0 +1,251 @@
+<mxfile host="app.diagrams.net" modified="2026-12-30T18:20:00.000Z" agent="MUSE MBT CRM" version="24.7.17" type="device">
+  <diagram id="muse-mbt-crm-e2e" name="End-to-End Workflow">
+    <mxGraphModel dx="1900" dy="1300" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1840" pageHeight="1280" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Header Banner -->
+        <mxCell id="header_bg" value="MUSE MBT CRM — End-to-End Workflow (Client Onboarding to Year-End Tax Payment)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0B6E63;strokeColor=#074D45;fontColor=#FFFFFF;fontSize=18;fontStyle=1;align=left;spacingLeft=20;verticalAlign=top;spacingTop=10;" vertex="1" parent="1">
+          <mxGeometry x="20" y="16" width="1780" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="header_sub" value="Hard Rules: No Time Tracking (2.1)  |  No Prospects/Leads (2.2)  |  No Client Portal (2.3)  |  4L+4N Client ID (2.5)  |  Preparer ≠ Verifier (2.10)  |  No Amounts for Leads/Associates (2.15)  |  Sales Tax ≠ Revenue (2.21)" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontColor=#E2F1EE;fontSize=12;fontStyle=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="52" width="1740" height="26" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== TIER 1: ONBOARDING, PROPOSALS, WORK, DOCUMENTS ==================== -->
+
+        <!-- Lane 1: Onboarding & Activation -->
+        <mxCell id="lane1" value="1. Client Onboarding &amp; Activation" style="swimlane;whiteSpace=wrap;html=1;startSize=32;fillColor=#F7F8F8;strokeColor=#0B6E63;fontColor=#17212B;fontSize=13;fontStyle=1;rounded=1;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="20" y="108" width="410" height="520" as="geometry" />
+        </mxCell>
+        <mxCell id="n1_1" value="&lt;b&gt;Start Onboarding (7 Steps)&lt;/b&gt;&lt;br&gt;Admin, Partner, or Lead creates draft&lt;br&gt;(Individual or Business — no prospects)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7F8C94;fontColor=#17212B;fontSize=12;" vertex="1" parent="lane1">
+          <mxGeometry x="20" y="48" width="370" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="n1_2" value="&lt;b&gt;Steps 1–4: Profile, Contacts &amp; Tax Details&lt;/b&gt;&lt;br&gt;• Legal/Display Name, Entity Type, Fiscal Year-End&lt;br&gt;• Registered Signer, Email, Mobile + SMS Consent&lt;br&gt;• Masked SSN/EIN (Dup Check) &amp;amp; Filing States&lt;br&gt;• Linked Owners (%), Spouse, Dependents" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7F8C94;fontColor=#17212B;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="lane1">
+          <mxGeometry x="20" y="130" width="370" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="n1_3" value="&lt;b&gt;Steps 5–6: Team, Services &amp; Payment Auth&lt;/b&gt;&lt;br&gt;• Assign Places: Partner, Lead, Preparer, Reviewer, Bookkeeper, Payroll&lt;br&gt;• Select Services (no prices shown) &amp;amp; Allowed Payment Methods" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7F8C94;fontColor=#17212B;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="lane1">
+          <mxGeometry x="20" y="246" width="370" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="n1_4" value="&lt;b&gt;Step 7: Activation Gate&lt;/b&gt;&lt;br&gt;Lead submits → Partner approves (Approvals Queue)&lt;br&gt;Requires: Tax ID + Custom Fields + Partner/Admin Approval" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FBF0D9;strokeColor=#7A4F00;fontColor=#7A4F00;fontSize=11;" vertex="1" parent="lane1">
+          <mxGeometry x="35" y="336" width="340" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="n1_5" value="&lt;b&gt;Client Active&lt;/b&gt;&lt;br&gt;Permanent 4-Letter + 4-Number ID assigned (never reused)&lt;br&gt;Status: Onboarding → Active (or On Hold / Inactive / Archived)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E4F3E8;strokeColor=#1E6B3A;fontColor=#1E6B3A;fontSize=11;" vertex="1" parent="lane1">
+          <mxGeometry x="20" y="442" width="370" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="e1_1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#5A6772;" edge="1" parent="lane1" source="n1_1" target="n1_2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e1_2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#5A6772;" edge="1" parent="lane1" source="n1_2" target="n1_3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e1_3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#5A6772;" edge="1" parent="lane1" source="n1_3" target="n1_4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e1_4" value="Approved" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E6B3A;fontColor=#1E6B3A;fontSize=10;" edge="1" parent="lane1" source="n1_4" target="n1_5"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Lane 2: Proposals & Engagement -->
+        <mxCell id="lane2" value="2. Proposals, Pricing &amp; Agreement Signing" style="swimlane;whiteSpace=wrap;html=1;startSize=32;fillColor=#F7F8F8;strokeColor=#23598F;fontColor=#17212B;fontSize=13;fontStyle=1;rounded=1;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="455" y="108" width="420" height="520" as="geometry" />
+        </mxCell>
+        <mxCell id="n2_1" value="&lt;b&gt;Proposal Builder (5 Steps)&lt;/b&gt;&lt;br&gt;Billing Roles (Admin, Partner, Finance) build packages &amp;amp; add-ons&lt;br&gt;Catalog prices; Leads view services only (zero amounts)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7F8C94;fontColor=#17212B;fontSize=11;" vertex="1" parent="lane2">
+          <mxGeometry x="20" y="48" width="380" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="n2_2" value="&lt;b&gt;Discount Approval Check (Rule 2.16)&lt;/b&gt;&lt;br&gt;Total / Stacked Discount &amp;gt; 10%?&lt;br&gt;≤ 10%: Direct  |  &amp;gt; 10%: Second Approver Required" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FBF0D9;strokeColor=#7A4F00;fontColor=#7A4F00;fontSize=11;" vertex="1" parent="lane2">
+          <mxGeometry x="40" y="136" width="340" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="n2_3" value="&lt;b&gt;Agreement Signing Invitation (/sign/:token)&lt;/b&gt;&lt;br&gt;72-hour, single-use, revocable link to registered signer&lt;br&gt;(Simulated signing; only screen a client ever opens)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E5EEF8;strokeColor=#23598F;fontColor=#23598F;fontSize=11;" vertex="1" parent="lane2">
+          <mxGeometry x="20" y="242" width="380" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="n2_4" value="&lt;b&gt;Signed Automation Chain (Idempotent, Section 10.6)&lt;/b&gt;&lt;br&gt;1. Save signed PDF + hash to Engagement Letters folder&lt;br&gt;2. Verify client is Active (else hold as Signed – waiting activation)&lt;br&gt;3. Turn on Client Services at signed price (forward-only)&lt;br&gt;4. Auto-create First Projects from Templates + Recurring Schedules&lt;br&gt;5. Notify Partner, Lead (no amounts), and Finance" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E4F3E8;strokeColor=#1E6B3A;fontColor=#1E6B3A;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="lane2">
+          <mxGeometry x="20" y="330" width="380" height="114" as="geometry" />
+        </mxCell>
+        <mxCell id="n2_5" value="If a service has no template → Create Task for Lead: &quot;Set up work&quot;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7F8C94;fontColor=#5A6772;fontSize=11;" vertex="1" parent="lane2">
+          <mxGeometry x="20" y="458" width="380" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="e2_1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#5A6772;" edge="1" parent="lane2" source="n2_1" target="n2_2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2_2" value="Ready to send" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#5A6772;fontSize=10;" edge="1" parent="lane2" source="n2_2" target="n2_3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2_3" value="Client signs" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E6B3A;fontColor=#1E6B3A;fontSize=10;" edge="1" parent="lane2" source="n2_3" target="n2_4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2_4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#5A6772;dashed=1;" edge="1" parent="lane2" source="n2_4" target="n2_5"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Lane 3: Work, Projects & Review -->
+        <mxCell id="lane3" value="3. Work Execution, Handoffs &amp; Review" style="swimlane;whiteSpace=wrap;html=1;startSize=32;fillColor=#F7F8F8;strokeColor=#6B3FA0;fontColor=#17212B;fontSize=13;fontStyle=1;rounded=1;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="900" y="108" width="440" height="520" as="geometry" />
+        </mxCell>
+        <mxCell id="n3_1" value="&lt;b&gt;Templates &amp; Repeating Work (28d Create-Ahead)&lt;/b&gt;&lt;br&gt;30 starter templates; Places resolve to Client Team&lt;br&gt;Bulk Apply (up to 200 clients); First-time-only sections skipped on repeat" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7F8C94;fontColor=#17212B;fontSize=11;" vertex="1" parent="lane3">
+          <mxGeometry x="20" y="48" width="400" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="n3_2" value="&lt;b&gt;My Work: Today &amp; Projects Workspace&lt;/b&gt;&lt;br&gt;• 3-Click Rule (open/complete task, request doc, log call, open client)&lt;br&gt;• Inline Status edit &amp;amp; 5s Undo; Command Palette (Ctrl/Cmd + K)&lt;br&gt;• Locked Tasks wait on dependencies; completing Step 1 unlocks &amp;amp; notifies Step 2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E5EEF8;strokeColor=#23598F;fontColor=#23598F;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="lane3">
+          <mxGeometry x="20" y="134" width="400" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="n3_3" value="&lt;b&gt;Waiting on Client?&lt;/b&gt;&lt;br&gt;Missing required doc blocks step completion&lt;br&gt;Auto-returns to In Progress when item arrives" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FBF0D9;strokeColor=#7A4F00;fontColor=#7A4F00;fontSize=11;" vertex="1" parent="lane3">
+          <mxGeometry x="50" y="236" width="340" height="78" as="geometry" />
+        </mxCell>
+        <mxCell id="n3_4" value="&lt;b&gt;Review Queue (/review)&lt;/b&gt;&lt;br&gt;All pre-review tasks done → Notify Reviewer&lt;br&gt;Reviewer adds pinned notes (&lt;b&gt;Must fix&lt;/b&gt; blocks Approve; &lt;b&gt;Comment&lt;/b&gt;)&lt;br&gt;Return with reason OR Approve &amp;amp; Complete Project" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0E9F8;strokeColor=#6B3FA0;fontColor=#6B3FA0;fontSize=11;" vertex="1" parent="lane3">
+          <mxGeometry x="20" y="334" width="400" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="n3_5" value="&lt;b&gt;Project Completed&lt;/b&gt;&lt;br&gt;Ready for Billing Check (if not already covered by package)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E4F3E8;strokeColor=#1E6B3A;fontColor=#1E6B3A;fontSize=11;" vertex="1" parent="lane3">
+          <mxGeometry x="20" y="440" width="400" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="e3_1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#5A6772;" edge="1" parent="lane3" source="n3_1" target="n3_2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3_2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#5A6772;" edge="1" parent="lane3" source="n3_2" target="n3_3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3_3" value="Items received" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B3FA0;fontColor=#6B3FA0;fontSize=10;" edge="1" parent="lane3" source="n3_3" target="n3_4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3_4" value="Approved" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E6B3A;fontColor=#1E6B3A;fontSize=10;" edge="1" parent="lane3" source="n3_4" target="n3_5"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Lane 4: Documents, Requests & Inbox -->
+        <mxCell id="lane4" value="4. Documents, Requests, Inbox &amp; Logins" style="swimlane;whiteSpace=wrap;html=1;startSize=32;fillColor=#F7F8F8;strokeColor=#7A4F00;fontColor=#17212B;fontSize=13;fontStyle=1;rounded=1;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="1365" y="108" width="435" height="520" as="geometry" />
+        </mxCell>
+        <mxCell id="n4_1" value="&lt;b&gt;Document Requests &amp;amp; Simulated Reminders&lt;/b&gt;&lt;br&gt;• Send Now, On Date, or When Section Finishes&lt;br&gt;• Combined daily reminder 9 AM ET (Mon–Fri, -3d then every 7d)&lt;br&gt;• Stops on Received/Waived/N/A; 4 unanswered → &quot;Call this client&quot;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FBF0D9;strokeColor=#7A4F00;fontColor=#7A4F00;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="lane4">
+          <mxGeometry x="20" y="48" width="395" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="n4_2" value="&lt;b&gt;Files (Client &amp;gt; Year &amp;gt; Category + Registration Papers)&lt;/b&gt;&lt;br&gt;• Staff approve filename suggestions (never auto-renamed)&lt;br&gt;• Version history kept; no year lock (Rule 2.12)&lt;br&gt;• Finance sees names only on Tax &amp;amp; ID docs (server blocks open)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7F8C94;fontColor=#17212B;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="lane4">
+          <mxGeometry x="20" y="152" width="395" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="n4_3" value="&lt;b&gt;Inbox, Unassigned &amp;amp; Email-to-Project&lt;/b&gt;&lt;br&gt;• Exact email/mobile match → Client Timeline; else → Unassigned&lt;br&gt;• Create/Add to Project attaches thread (1 thread = max 1 project)&lt;br&gt;• Contact Log records calls/meetings + optional follow-up task" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7F8C94;fontColor=#17212B;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="lane4">
+          <mxGeometry x="20" y="258" width="395" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="n4_4" value="&lt;b&gt;Client Logins (Demo-Only Vault)&lt;/b&gt;&lt;br&gt;30s Show / Copy without reveal; every view/copy/denied attempt audited&lt;br&gt;Associates see shared logins only while assigned to active work" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FBE9E5;strokeColor=#B03421;fontColor=#B03421;fontSize=11;" vertex="1" parent="lane4">
+          <mxGeometry x="20" y="366" width="395" height="66" as="geometry" />
+        </mxCell>
+        <mxCell id="n4_5" value="&lt;b&gt;Team Chat Dock &amp;amp; Notifications&lt;/b&gt;&lt;br&gt;Project @mentions, combined daily overdue notices, zero amounts in notices" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7F8C94;fontColor=#5A6772;fontSize=11;" vertex="1" parent="lane4">
+          <mxGeometry x="20" y="450" width="395" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- Cross-Lane Tier 1 Connectors -->
+        <mxCell id="c1_2" value="Active Client" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0B6E63;strokeWidth=2;fontColor=#0B6E63;fontSize=10;" edge="1" parent="1" source="n1_5" target="n2_1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c2_3" value="Projects Created" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#23598F;strokeWidth=2;fontColor=#23598F;fontSize=10;" edge="1" parent="1" source="n2_4" target="n3_1"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="c3_4" value="Requests &amp; Files" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#7A4F00;strokeWidth=1.5;dashed=1;fontColor=#7A4F00;fontSize=10;" edge="1" parent="1" source="n3_3" target="n4_1"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- ==================== TIER 2: PAYROLL, SALES TAX, BILLING, YEAR-END TAX ==================== -->
+
+        <!-- Lane 5: Payroll & Payroll Taxes -->
+        <mxCell id="lane5" value="5. Monthly &amp; Quarterly Payroll &amp; Payroll Taxes" style="swimlane;whiteSpace=wrap;html=1;startSize=32;fillColor=#F7F8F8;strokeColor=#23598F;fontColor=#17212B;fontSize=13;fontStyle=1;rounded=1;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="20" y="660" width="420" height="580" as="geometry" />
+        </mxCell>
+        <mxCell id="n5_1" value="&lt;b&gt;Pay Schedule &amp; Per-Run Calculation&lt;/b&gt;&lt;br&gt;Weekly / Bi-weekly / Semi-monthly / Monthly; CSV import or Calculator&lt;br&gt;Whole-cent FITW, SS (wage-base cap), Medicare + 0.9% Add'l, FUTA, SUTA, State WH&lt;br&gt;Arithmetic check + &amp;gt;20% net variance warning (no SSN/bank numbers)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7F8C94;fontColor=#17212B;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="lane5">
+          <mxGeometry x="20" y="48" width="380" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="n5_2" value="&lt;b&gt;Two-Person Lock (Rule 2.10)&lt;/b&gt;&lt;br&gt;Draft → Ready to Verify → &lt;b&gt;Named Verifier (≠ Preparer)&lt;/b&gt;&lt;br&gt;Editing amounts resets verification; Released (Simulated)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0E9F8;strokeColor=#6B3FA0;fontColor=#6B3FA0;fontSize=11;" vertex="1" parent="lane5">
+          <mxGeometry x="20" y="156" width="380" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="n5_3" value="&lt;b&gt;Monthly Deposit &amp; Quarterly Returns&lt;/b&gt;&lt;br&gt;• Aggregates Verified &amp;amp; Released runs into EFTPS Monthly Deposit&lt;br&gt;• Flags &lt;b&gt;$100,000 Next-Day Deposit Rule&lt;/b&gt; automatically&lt;br&gt;• Generates Quarterly Form 941 &amp;amp; State WH / SUTA Returns" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E5EEF8;strokeColor=#23598F;fontColor=#23598F;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="lane5">
+          <mxGeometry x="20" y="246" width="380" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="n5_4" value="&lt;b&gt;Year-End Form 940 &amp;amp; W-3 Reconciliation&lt;/b&gt;&lt;br&gt;Cross-checks Q1 + Q2 + Q3 + Q4 Form 941s = Annual 940 / W-3&lt;br&gt;Simulated E-File &amp;amp; Deposit → Saves confirmation &amp;amp; PDF receipt" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E4F3E8;strokeColor=#1E6B3A;fontColor=#1E6B3A;fontSize=11;" vertex="1" parent="lane5">
+          <mxGeometry x="20" y="352" width="380" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="n5_5" value="&lt;b&gt;Payroll Billing Rule (2.17)&lt;/b&gt;&lt;br&gt;Only Verified &amp;amp; Released runs pass to Ready to Bill&lt;br&gt;Billed per run OR monthly package — never both" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FBF0D9;strokeColor=#7A4F00;fontColor=#7A4F00;fontSize=11;" vertex="1" parent="lane5">
+          <mxGeometry x="20" y="448" width="380" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="e5_1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#5A6772;" edge="1" parent="lane5" source="n5_1" target="n5_2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e5_2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#5A6772;" edge="1" parent="lane5" source="n5_2" target="n5_3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e5_3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#5A6772;" edge="1" parent="lane5" source="n5_3" target="n5_4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e5_4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#7A4F00;dashed=1;" edge="1" parent="lane5" source="n5_2" target="n5_5"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="408" y="190" /><mxPoint x="408" y="479" /></Array></mxGeometry></mxCell>
+
+        <!-- Lane 6: Deadlines & Sales Tax -->
+        <mxCell id="lane6" value="6. Deadlines Engine &amp; Sales Tax (50 States + DC)" style="swimlane;whiteSpace=wrap;html=1;startSize=32;fillColor=#F7F8F8;strokeColor=#0B6E63;fontColor=#17212B;fontSize=13;fontStyle=1;rounded=1;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="465" y="660" width="420" height="580" as="geometry" />
+        </mxCell>
+        <mxCell id="n6_1" value="&lt;b&gt;Federal + Client Filing States Deadlines&lt;/b&gt;&lt;br&gt;• Computed from Client Fiscal Year-End &amp;amp; Holiday/Weekend rules&lt;br&gt;• NJ client never sees PA deadline (Rule 2.8); unconfirmed = &quot;Not verified&quot;&lt;br&gt;• &amp;lt;30 days with no project → Needs Attention; Extension updates due date" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7F8C94;fontColor=#17212B;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="lane6">
+          <mxGeometry x="20" y="48" width="380" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="n6_2" value="&lt;b&gt;Economic Nexus Monitor (Sales Tax)&lt;/b&gt;&lt;br&gt;Tracks rolling 12-month sales &amp;amp; txns vs. state thresholds&lt;br&gt;Alerts Lead/Partner at 80% (Approaching) &amp;amp; 100% (Triggered)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FBF0D9;strokeColor=#7A4F00;fontColor=#7A4F00;fontSize=11;" vertex="1" parent="lane6">
+          <mxGeometry x="20" y="156" width="380" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="n6_3" value="&lt;b&gt;Sales Tax Worksheet &amp; Variance Check&lt;/b&gt;&lt;br&gt;• Import POS/CSV sales; split Marketplace vs. Direct taxable sales&lt;br&gt;• Check Exemption Certificates in Files; compute Vendor Discount&lt;br&gt;• Compare Expected vs. Actual Collected Tax; One-click $0 Return" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E5EEF8;strokeColor=#23598F;fontColor=#23598F;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="lane6">
+          <mxGeometry x="20" y="246" width="380" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="n6_4" value="&lt;b&gt;Simulated State Filing &amp;amp; Remittance&lt;/b&gt;&lt;br&gt;Reviewer approves → Simulated filing + confirmation PDF&lt;br&gt;Auto-marks Deadline as &lt;b&gt;Filed&lt;/b&gt; &amp;amp; archives to Sales Tax folder" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E4F3E8;strokeColor=#1E6B3A;fontColor=#1E6B3A;fontSize=11;" vertex="1" parent="lane6">
+          <mxGeometry x="20" y="352" width="380" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="n6_5" value="&lt;b&gt;Rule 2.21 Isolation&lt;/b&gt;&lt;br&gt;Client sales tax collected/remitted is NEVER firm revenue.&lt;br&gt;Only the firm's sales tax prep service fee enters Billing." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FBE9E5;strokeColor=#B03421;fontColor=#B03421;fontSize=11;" vertex="1" parent="lane6">
+          <mxGeometry x="20" y="448" width="380" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="e6_1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#5A6772;" edge="1" parent="lane6" source="n6_1" target="n6_2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e6_2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#5A6772;" edge="1" parent="lane6" source="n6_2" target="n6_3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e6_3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E6B3A;" edge="1" parent="lane6" source="n6_3" target="n6_4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e6_4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#B03421;dashed=1;" edge="1" parent="lane6" source="n6_4" target="n6_5"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Lane 7: Billing, Invoices & Payments -->
+        <mxCell id="lane7" value="7. Billing Chain, Invoices, Payments &amp; Reports" style="swimlane;whiteSpace=wrap;html=1;startSize=32;fillColor=#F7F8F8;strokeColor=#7A4F00;fontColor=#17212B;fontSize=13;fontStyle=1;rounded=1;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="910" y="660" width="430" height="580" as="geometry" />
+        </mxCell>
+        <mxCell id="n7_1" value="&lt;b&gt;Shared &quot;Already Covered or Billed?&quot; Check (Rule 10.2)&lt;/b&gt;&lt;br&gt;Runs at queue &amp;amp; save (race-safe lock):&lt;br&gt;Already Billed | Covered by Package | $0 No Charge | Needs Price | Needs Approval | Ready" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FBF0D9;strokeColor=#7A4F00;fontColor=#7A4F00;fontSize=11;" vertex="1" parent="lane7">
+          <mxGeometry x="25" y="46" width="380" height="94" as="geometry" />
+        </mxCell>
+        <mxCell id="n7_2" value="&lt;b&gt;Ready to Bill &amp;amp; Recurring Billing&lt;/b&gt;&lt;br&gt;• Batch items per client into one Invoice (unique INV-1001, never reused)&lt;br&gt;• Recurring defaults to Draft for review (pauses if client On Hold)&lt;br&gt;• Held/Rejected discounts stay in Draft (never send wrong amount)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7F8C94;fontColor=#17212B;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="lane7">
+          <mxGeometry x="20" y="160" width="390" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="n7_3" value="&lt;b&gt;Invoices, Payments &amp;amp; Credit Memos&lt;/b&gt;&lt;br&gt;• Whole-cent rounding; due +15d default; Sent invoices immutable&lt;br&gt;• Record Check / Cash / Wire; allocate across invoices; duplicate 7d warn&lt;br&gt;• Refunds, Voids &amp;amp; Credit Memos require Second Approver (no self-approval)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E4F3E8;strokeColor=#1E6B3A;fontColor=#1E6B3A;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="lane7">
+          <mxGeometry x="20" y="262" width="390" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="n7_4" value="&lt;b&gt;Firm Reports (Scope-Filtered, Zero Hours)&lt;/b&gt;&lt;br&gt;• Work Performance &amp;amp; Team Workload (task limit 25, amber 80%, red &amp;gt;100%)&lt;br&gt;• Waiting on Clients (sorted by nearest deadline)&lt;br&gt;• Revenue (excl. sales tax), AR Aging (0/30/60/90+), Profitability (Billed vs Collected)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E5EEF8;strokeColor=#23598F;fontColor=#23598F;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="lane7">
+          <mxGeometry x="20" y="370" width="390" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="n7_5" value="Leads &amp;amp; Associates NEVER see prices, balances, or billing tabs (Rule 2.15)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FBE9E5;strokeColor=#B03421;fontColor=#B03421;fontSize=11;" vertex="1" parent="lane7">
+          <mxGeometry x="20" y="482" width="390" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="e7_1" value="Ready to bill" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#5A6772;fontSize=10;" edge="1" parent="lane7" source="n7_1" target="n7_2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e7_2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E6B3A;" edge="1" parent="lane7" source="n7_2" target="n7_3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e7_3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#23598F;" edge="1" parent="lane7" source="n7_3" target="n7_4"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- Lane 8: Year-End Tax Planning, Return & Tax Payment -->
+        <mxCell id="lane8" value="8. Year-End Tax Planning, Return &amp; Tax Payment" style="swimlane;whiteSpace=wrap;html=1;startSize=32;fillColor=#F7F8F8;strokeColor=#1E6B3A;fontColor=#17212B;fontSize=13;fontStyle=1;rounded=1;arcSize=6;" vertex="1" parent="1">
+          <mxGeometry x="1365" y="660" width="435" height="580" as="geometry" />
+        </mxCell>
+        <mxCell id="n8_1" value="&lt;b&gt;Business + Individual P&amp;amp;L Roll-Up&lt;/b&gt;&lt;br&gt;Links Owner ↔ Businesses (1120-S / 1065 / Sched C) ↔ Spouse/Dependents&lt;br&gt;Compares YTD Bookkeeping Estimate vs. Final K-1 / Sched C, D, E Variance" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7F8C94;fontColor=#17212B;fontSize=11;" vertex="1" parent="lane8">
+          <mxGeometry x="20" y="48" width="395" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="n8_2" value="&lt;b&gt;Tax Planning &amp;amp; Scenario Engine (tax_year_rules)&lt;/b&gt;&lt;br&gt;• Business: S-Corp vs C-Corp, Reasonable Comp, §199A QBI, §179/Bonus, PTET, 401k&lt;br&gt;• Individual: 1040 Brackets, LTCG/NIIT, Roth Conversion, Harvesting, Itemized/DAF&lt;br&gt;• Side-by-side Baseline vs. Plan A/B → Push Action Plan to Projects &amp;amp; Deadlines" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E5EEF8;strokeColor=#23598F;fontColor=#23598F;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="lane8">
+          <mxGeometry x="20" y="140" width="395" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="n8_3" value="&lt;b&gt;Year-End Return Prep &amp;amp; Review&lt;/b&gt;&lt;br&gt;Final 1040 / 1120-S / 1120 / 1065 + State Returns prepared in Project&lt;br&gt;Reviewer signs off (zero open Must-fix notes) → Mark Filing Complete" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F0E9F8;strokeColor=#6B3FA0;fontColor=#6B3FA0;fontSize=11;" vertex="1" parent="lane8">
+          <mxGeometry x="20" y="250" width="395" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="n8_4" value="&lt;b&gt;Year-End Tax Payment &amp;amp; Safe Harbor Vouchers&lt;/b&gt;&lt;br&gt;• Balance Due / Extension Payment recorded (with Deadline → Filed)&lt;br&gt;• 100% / 110% Safe Harbor sets Q1–Q4 Federal &amp;amp; State Estimated Vouchers&lt;br&gt;• Confirmation PDFs archived to Client &amp;gt; Tax Year &amp;gt; Returns &amp;amp; Payments" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E4F3E8;strokeColor=#1E6B3A;fontColor=#1E6B3A;fontSize=11;align=left;spacingLeft=10;" vertex="1" parent="lane8">
+          <mxGeometry x="20" y="344" width="395" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="n8_5" value="&lt;b&gt;Cycle Repeats for Next Tax Year&lt;/b&gt;&lt;br&gt;Audit log preserved forever; recurring bookkeeping, payroll, &amp;amp; deadlines roll forward" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0B6E63;strokeColor=#074D45;fontColor=#FFFFFF;fontSize=11;" vertex="1" parent="lane8">
+          <mxGeometry x="20" y="454" width="395" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="e8_1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#5A6772;" edge="1" parent="lane8" source="n8_1" target="n8_2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e8_2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#6B3FA0;" edge="1" parent="lane8" source="n8_2" target="n8_3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e8_3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E6B3A;" edge="1" parent="lane8" source="n8_3" target="n8_4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e8_4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#0B6E63;" edge="1" parent="lane8" source="n8_4" target="n8_5"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <!-- ==================== CROSS-TIER CONNECTORS ==================== -->
+        <mxCell id="ct_work_to_bill" value="Completed Work → Billing Check" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#1E6B3A;strokeWidth=2;fontColor=#1E6B3A;fontSize=10;" edge="1" parent="1" source="n3_5" target="n7_1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1120" y="644" />
+              <mxPoint x="1125" y="644" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ct_pay_to_bill" value="Verified Runs" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#7A4F00;strokeWidth=1.5;dashed=1;fontColor=#7A4F00;fontSize=10;" edge="1" parent="1" source="n5_5" target="n7_1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="448" y="1140" />
+              <mxPoint x="448" y="1256" />
+              <mxPoint x="900" y="1256" />
+              <mxPoint x="900" y="753" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ct_sales_to_bill" value="Prep Fee Only" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#B03421;strokeWidth=1.5;dashed=1;fontColor=#B03421;fontSize=10;" edge="1" parent="1" source="n6_5" target="n7_1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="895" y="1139" />
+              <mxPoint x="895" y="753" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ct_files_to_ye" value="Tax Docs &amp; K-1s" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#23598F;strokeWidth=2;fontColor=#23598F;fontSize=10;" edge="1" parent="1" source="n4_2" target="n8_1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1814" y="303" />
+              <mxPoint x="1814" y="744" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
