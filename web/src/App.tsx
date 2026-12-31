@@ -53,6 +53,7 @@ import { DeletedItemsPage } from './pages/firm/DeletedItemsPage';
 import { ConnectionsSettingsPage, NotificationsSettingsPage } from './pages/settings/MoreSettingsPage';
 import { TaxRulesPage } from './pages/settings/TaxRulesPage';
 import { SalesTaxPage } from './pages/sales-tax/SalesTaxPage';
+import { TaxPlanningPage } from './pages/tax-planning/TaxPlanningPage';
 
 function RequireAuth({
   pageTitle,
@@ -498,6 +499,14 @@ export default function App() {
           element={
             <RequireAuth pageTitle="Sales Tax">
               <SalesTaxPage />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="/tax-planning"
+          element={
+            <RequireAuth pageTitle="Tax Planning">
+              <TaxPlanningPage />
             </RequireAuth>
           }
         />
